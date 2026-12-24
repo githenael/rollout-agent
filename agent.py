@@ -131,6 +131,13 @@ def get_tracklist(seen, release_id):
             "truncated": bool(page.get("next"))}
 
 
+def clean(title):
+    """Reduce a title to what identifies the song, for matching."""
+    title = re.sub(r"[(\[][^)\]]*\b(feat|ft|with|explicit|clean)\b[^)\]]*[)\]]", "", title.lower())
+    title = re.sub(r"\s(feat|ft)\.?\s.*", "", title)
+    return re.sub(r"[\W_]+", " ", title).strip()
+
+
 def campaign_stats(album, singles):
     """Date arithmetic belongs in code. Models get it wrong too often."""
     try:
@@ -154,6 +161,11 @@ def submit_rollout(seen, album_id, single_ids, notes):
         raise ValueError(f"IDs never returned by lookup_artist: {unknown}")
     singles = sorted((seen[i] for i in dict.fromkeys(single_ids)),
                      key=lambda r: r["date"] or "")
+    # Stores can list one single twice with different dates. Keep the earliest.
+    first = {}
+    for s in singles:
+        first.setdefault(clean(s["title"]), s)
+    singles = list(first.values())
     return {"album": seen[album_id], "singles": singles,
             "stats": campaign_stats(seen[album_id], singles), "notes": notes}
 

@@ -90,6 +90,13 @@ def main():
                                    "days_last_single_to_album": 28}
         assert "error" in agent.campaign_stats({"date": "0000-00-00"}, [])
 
+        # One song listed twice counts once, on its earliest date. Remixes stay.
+        dupes = {i: {"id": i, "title": t, "date": d} for i, t, d in [
+            (1, "SO GOOD", "2026-09-25"), (2, "So Good (feat. X)", "2026-09-04"),
+            (3, "SO GOOD (Remix)", "2026-09-26"), (4, "Album", "2026-10-01")]}
+        kept = agent.submit_rollout(dupes, 4, [1, 2, 3], "")
+        assert [s["id"] for s in kept["singles"]] == [2, 3]
+
         # The baseline must not be offered the tool, or be able to use it.
         base = ScriptedModel([
             ("lookup_artist", {"artist_id": 77}),

@@ -8,18 +8,11 @@ recall:    of the real singles, how many did it find?      (low = misses things)
 """
 import csv
 import json
-import re
 import sys
 from datetime import date
 from pathlib import Path
 
-from agent import HERE, slug
-
-
-def clean(title):
-    title = re.sub(r"[(\[][^)\]]*\b(feat|ft|with|explicit|clean)\b[^)\]]*[)\]]", "", title.lower())
-    title = re.sub(r"\s(feat|ft)\.?\s.*", "", title)
-    return re.sub(r"[\W_]+", " ", title).strip()
+from agent import HERE, clean, slug
 
 
 def close(a, b, days=3):
