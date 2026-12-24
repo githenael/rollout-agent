@@ -3,6 +3,10 @@
 Give it an artist and an album. It finds the singles that led up to the album
 and returns them with dates. `score.py` checks its answers against yours.
 
+![Terminal demo: title-matching scores, then the offline test running the real agent loop with a scripted model](docs/demo.gif)
+
+*`eval_titles.py` scores title matching on 47 labeled pairs. `test_offline.py` runs the real agent loop with a scripted model and fake Deezer data, so it needs no API key. The red "FAILED" line is a scenario that tests what happens when the agent runs out of steps.*
+
 ## Setup
 
 ```
