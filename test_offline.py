@@ -39,13 +39,62 @@ class ScriptedModel:
     def create(self, **request):
         self.requests.append(list(request["messages"]))
         self.tools = [t["name"] for t in request["tools"]]
+        self.last = request
         name, args = self.moves.pop(0)
+        if name in ("search", "pause"):
+            return self.search(args, "pause_turn" if name == "pause" else "end_turn")
         fields = ({"type": "text", "text": args} if name == "text" else
                   {"type": "tool_use", "id": f"t{len(self.requests)}", "name": name, "input": args})
         block = SimpleNamespace(**fields, model_dump=lambda: fields)
         return SimpleNamespace(content=[block],
                                stop_reason="end_turn" if name == "text" else "tool_use",
                                usage=SimpleNamespace(input_tokens=0, output_tokens=0))
+
+
+    def search(self, results, stop):
+        """What a server-side web search looks like in a response."""
+        usage = SimpleNamespace(input_tokens=0, output_tokens=0)
+        found = ([SimpleNamespace(url=u) for u in results] if isinstance(results, list)
+                 else SimpleNamespace(error_code=results))
+        blocks = [
+            SimpleNamespace(type="server_tool_use", name="web_search", model_dump=lambda: {}),
+            SimpleNamespace(type="web_search_tool_result", content=found, model_dump=lambda: {
+                "content": [{"url": "u", "encrypted_content": "x" * 999}]}),
+        ]
+        return SimpleNamespace(content=blocks, stop_reason=stop, usage=usage)
+
+
+def web_checks(tmp):
+    page = "https://example.com/singles"
+    single = {"title": "Hidden", "date": "2024-02-20", "source_url": page}
+    done = {"album_id": 4, "single_ids": [2, 3], "notes": ""}
+    model = ScriptedModel([
+        ("lookup_artist", {"artist_id": 77}),
+        ("submit_rollout", {**done, "web_singles": [single]}),   # cites a page it never saw
+        ("search", "unavailable"),                               # a failed search adds no pages
+        ("pause", [page]),
+        ("submit_rollout", {**done, "web_singles": [{**single, "date": "2024"}]}),
+        ("submit_rollout", {**done, "web_singles": [{**single, "date": "2024-03-02"}]}),
+        ("submit_rollout", {**done, "web_singles": [
+            single, {"title": "Second", "date": "2024-02-01", "source_url": page}]}),
+    ])
+    answer = agent.research(model, "Test Artist", "Test Album", out=tmp)
+    # Hidden is added, and the sourced date replaces Deezer's for Second.
+    assert [(s["title"], s["date"], s["source"]) for s in answer["singles"]] == [
+        ("First (feat. Guest)", "2024-01-05", "deezer"),
+        ("Second", "2024-02-01", page), ("Hidden", "2024-02-20", page)]
+    assert answer["cost"]["searches"] == 2
+    assert model.last["tools"][-1]["max_uses"] == agent.MAX_SEARCHES - 2
+    assert model.requests[4][-1]["role"] == "assistant"  # a paused turn goes straight back
+    for i, why in [(2, "not in any search"), (5, "ValueError"), (6, "after the album")]:
+        assert why in model.requests[i][-1]["content"][0]["content"], i
+    assert "xxx" not in (tmp / "test-artist-test-album.log.jsonl").read_text()
+
+    # Only web mode can search or submit web singles.
+    for mode, names in [("baseline", 2), ("tracklist", 3), ("web", 3)]:
+        _, tools = agent.setup(mode)
+        assert len(tools) == names
+        assert ("web_singles" in tools[-1]["input_schema"]["properties"]) == (mode == "web")
 
 
 def main():
@@ -72,7 +121,7 @@ def main():
             w.writerow(["artist", "album", "album_date", "singles"])
             w.writerow(["Test Artist", "Test Album", "2024-03-02", "First; Second"])
             w.writerow(["Nobody", "Missing", "2024-01-01", "Ghost"])
-        total = score.main(truth, tmp)
+        total = score.score_runs(truth, tmp)
         assert total == {"right": 1, "listed": 2, "real": 3, "date_ok": 1, "exact": 0}
 
         # The full version reads the tracklist, and code works out the spacing.
@@ -103,9 +152,11 @@ def main():
             ("get_tracklist", {"release_id": 4}),
             ("submit_rollout", {"album_id": 4, "single_ids": [2], "notes": ""}),
         ])
-        agent.research(base, "Test Artist", "Test Album", out=tmp, tracklist=False)
+        agent.research(base, "Test Artist", "Test Album", out=tmp, mode="baseline")
         assert "get_tracklist" not in base.tools
         assert base.requests[2][-1]["content"][0]["is_error"]
+
+        web_checks(tmp)
 
         # A model that never submits must stop at the limit and clear the old answer.
         stuck = ScriptedModel([("lookup_artist", {"artist_id": 77})] * agent.MAX_STEPS)

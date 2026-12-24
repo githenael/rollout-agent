@@ -1,7 +1,7 @@
-"""Compare the agent's answers in runs/ with your hand-coded truth.csv.
+"""Compare the agent's answers with your hand-coded truth.csv.
 
-    python score.py                  score runs/
-    python score.py runs-baseline    score the version without get_tracklist
+    python score.py              score every mode you have run, side by side
+    python score.py baseline     score one mode
 
 precision: of the singles it listed, how many were right?  (low = over-includes)
 recall:    of the real singles, how many did it find?      (low = misses things)
@@ -12,7 +12,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from agent import HERE, clean, slug
+from agent import HERE, MODES, clean, slug
 
 
 def close(a, b, days=3):
@@ -38,7 +38,7 @@ def percent(a, b):
     return f"{100 * a / b:.0f}%" if b else "n/a"
 
 
-def main(truth=HERE / "truth.csv", runs=HERE / "runs"):
+def score_runs(truth, runs):
     with open(truth, newline="", encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))
     if not rows:
@@ -67,5 +67,23 @@ def main(truth=HERE / "truth.csv", runs=HERE / "runs"):
     return total
 
 
+def main(chosen):
+    wrong = [m for m in chosen if m not in MODES]
+    if wrong:
+        sys.exit(f"Unknown mode {wrong[0]!r}. Pick from: {', '.join(MODES)}")
+    ran = [m for m in chosen or MODES if any((HERE / "runs" / m).glob("*.json"))]
+    if not ran:
+        sys.exit("No runs to score yet. Try: python agent.py --truth truth.csv")
+    totals = {}
+    for mode in ran:
+        print(f"\n===== {mode} =====")
+        totals[mode] = score_runs(HERE / "truth.csv", HERE / "runs" / mode)
+    if len(ran) > 1:
+        print(f"\n{'mode':12}{'precision':>10}{'recall':>8}{'exact':>7}")
+        for mode, t in totals.items():
+            print(f"{mode:12}{percent(t['right'], t['listed']):>10}"
+                  f"{percent(t['right'], t['real']):>8}{t['exact']:>7}")
+
+
 if __name__ == "__main__":
-    main(runs=HERE / (sys.argv[1] if len(sys.argv) > 1 else "runs"))
+    main(sys.argv[1:])
