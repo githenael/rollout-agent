@@ -15,7 +15,7 @@ python agent.py "Artist" "Album"
 ```
 
 Artist data comes from Deezer's public API, which needs no key. Web search runs
-through the Anthropic API and is limited to about 5 searches per album.
+through the Anthropic API and aims for at most 5 searches per album.
 To try another model: `export AGENT_MODEL=claude-haiku-5-5`
 
 ## Read it in this order

@@ -99,7 +99,8 @@ TOOLS = [
 ]
 
 
-WEB_SEARCH = {"type": "web_search_20250305", "name": "web_search"}  # runs on Anthropic's side
+# Runs on Anthropic's side. max_uses is a hard limit per request, not per album.
+WEB_SEARCH = {"type": "web_search_20250305", "name": "web_search", "max_uses": MAX_SEARCHES}
 
 WEB_SINGLES = {
     "type": "array",
@@ -255,17 +256,18 @@ def run_agent(client, artist, album, log, mode="web"):
     searches = tokens = 0
     system, tools = setup(mode)
     offered = {t["name"] for t in tools}
+    # Fix the tool list before the loop starts. The API rejects a conversation
+    # whose tools change partway through.
+    if mode == "web":
+        tools.append(WEB_SEARCH)
     messages = [{
         "role": "user",
         "content": f"Research the rollout of the album {album!r} by {artist!r}.",
     }]
 
     for step in range(1, MAX_STEPS + 1):
-        extra = []
-        if mode == "web":  # max_uses applies per request, so shrink it as we go
-            extra = [{**WEB_SEARCH, "max_uses": max(1, MAX_SEARCHES - searches)}]
         response = client.messages.create(
-            model=MODEL, max_tokens=8192, system=system, tools=tools + extra, messages=messages,
+            model=MODEL, max_tokens=8192, system=system, tools=tools, messages=messages,
         )
         tokens += response.usage.input_tokens + response.usage.output_tokens
         log({"step": step, "stop_reason": response.stop_reason,
@@ -289,8 +291,8 @@ def run_agent(client, artist, album, log, mode="web"):
 
         calls = [b for b in response.content if b.type == "tool_use"]
         if not calls:
-            messages.append({"role": "user",
-                             "content": "Finish by calling submit_rollout."})
+            messages.append({"role": "user", "content": [
+                {"type": "text", "text": "Finish by calling submit_rollout."}]})
             continue
 
         results = []
@@ -311,6 +313,9 @@ def run_agent(client, artist, album, log, mode="web"):
             results.append({"type": "tool_result", "tool_use_id": call.id,
                             "content": output if failed else json.dumps(output),
                             "is_error": failed})
+        if searches >= MAX_SEARCHES:
+            results.append({"type": "text", "text":
+                            "Search limit reached. Don't search again. Submit what you have."})
         messages.append({"role": "user", "content": results})
 
     raise RuntimeError(f"No answer after {MAX_STEPS} steps")

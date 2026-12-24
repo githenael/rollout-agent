@@ -39,7 +39,10 @@ class ScriptedModel:
     def create(self, **request):
         self.requests.append(list(request["messages"]))
         self.tools = [t["name"] for t in request["tools"]]
-        self.last = request
+        # The real API rejects a conversation whose tools or system prompt change.
+        fixed = json.dumps([request["tools"], request["system"]])
+        assert fixed == getattr(self, "fixed", fixed), "tools or system changed mid-run"
+        self.fixed = fixed
         name, args = self.moves.pop(0)
         if name in ("search", "pause"):
             return self.search(args, "pause_turn" if name == "pause" else "end_turn")
@@ -84,11 +87,17 @@ def web_checks(tmp):
         ("First (feat. Guest)", "2024-01-05", "deezer"),
         ("Second", "2024-02-01", page), ("Hidden", "2024-02-20", page)]
     assert answer["cost"]["searches"] == 2
-    assert model.last["tools"][-1]["max_uses"] == agent.MAX_SEARCHES - 2
     assert model.requests[4][-1]["role"] == "assistant"  # a paused turn goes straight back
     for i, why in [(2, "not in any search"), (5, "ValueError"), (6, "after the album")]:
         assert why in model.requests[i][-1]["content"][0]["content"], i
     assert "xxx" not in (tmp / "test-artist-test-album.log.jsonl").read_text()
+
+    # Past the search limit, the model is told to stop.
+    model = ScriptedModel([("lookup_artist", {"artist_id": 77})]
+                          + [("pause", [page])] * agent.MAX_SEARCHES
+                          + [("lookup_artist", {"artist_id": 77}), ("submit_rollout", done)])
+    agent.research(model, "Test Artist", "Test Album", out=tmp)
+    assert "Search limit" in model.requests[-1][-1]["content"][-1]["text"]
 
     # Only web mode can search or submit web singles.
     for mode, names in [("baseline", 2), ("tracklist", 3), ("web", 3)]:
