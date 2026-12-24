@@ -1,0 +1,48 @@
+single,album_track,same,why
+Blinding Lights,Blinding Lights,1,identical
+Blinding Lights - Radio Edit,Blinding Lights,1,store edit suffix
+Levitating (feat. DaBaby),Levitating,1,feature on the single only
+Levitating,Levitating (feat. DaBaby),1,feature on the album only
+Peaches (feat. Daniel Caesar & Giveon),Peaches,1,feature list with ampersand
+Kill Bill,Kill Bill - Single Version,1,single version suffix
+Good Days,Good Days (Explicit),1,explicit tag
+Good Days,Good Days [Clean],1,clean tag
+Heat Waves,Heat Waves - Edit,1,edit suffix
+Midnight City,Midnight City - Remastered 2021,1,remaster with year
+Midnight City,Midnight City (2021 Remaster),1,year-first remaster
+Golden Hour,golden hour,1,case only
+Don't Start Now,Don’t Start Now,1,curly apostrophe
+Café Del Mar,Cafe Del Mar,1,accent
+Ma Belle,Ma Belle - Album Version,1,album version suffix
+Running Up That Hill,Running Up That Hill (A Deal With God),1,subtitle some stores leave off
+Ivy,Ivy ,1,trailing space
+Hold On (Part 2),Hold On Pt. 2,1,part vs pt
+Rain & Thunder,Rain and Thunder,1,ampersand vs and
+Losing It - Extended Mix,Losing It,1,extended mix
+Sweater Weather,Sweater Weather (Mono),1,mono tag
+Easy,Easy - Bonus Track,1,bonus track tag
+Higher,Higher (feat. Rihanna) [Radio Edit],1,feature plus edit
+Mood ft. iann dior,Mood,1,ft. without brackets
+Lose Control,Lose Control (with Teddy Swims),1,with credit
+Water,Water - Original Mix,1,original mix
+Paint The Town Red,Paint the Town Red,1,case of small words
+Blinding Lights - Chromatics Remix,Blinding Lights,0,remix is a different track
+Blinding Lights (Remix),Blinding Lights,0,remix
+Good Days (Live),Good Days,0,live version
+Ivy (Acoustic),Ivy,0,acoustic version
+Heat Waves (Sped Up),Heat Waves,0,sped up version
+Heat Waves - Slowed + Reverb,Heat Waves,0,slowed version
+Escapism (Instrumental),Escapism,0,instrumental
+Demo,Demo Tape,0,different songs that share a word
+Hold On (Part 2),Hold On,0,part 2 is a different song
+Hold On (Part 2),Hold On (Part 1),0,different parts
+All Too Well (Taylor's Version),All Too Well,0,re-recording is a different release
+Stay,Stay With Me,0,prefix of another title
+Love,Lover,0,near miss
+Sunflower,Sunflower Seeds,0,prefix of another title
+Run,Run Away,0,prefix of another title
+Intro,Outro,0,different songs
+Alright,Alright (Demo),0,demo version
+Saturn,Saturn (Live From Austin),0,live from somewhere
+Skyline - VIP Mix,Skyline,0,VIP mix is a remix
+Nights,Nights (Interlude),0,interlude is its own track

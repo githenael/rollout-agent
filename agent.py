@@ -17,6 +17,7 @@ import csv
 import json
 import os
 import re
+import unicodedata
 import urllib.parse
 import urllib.request
 from datetime import date
@@ -178,11 +179,30 @@ def get_tracklist(seen, release_id):
             "truncated": bool(page.get("next"))}
 
 
+# Tags that name the same recording in another package. Remix, live, acoustic,
+# sped up, instrumental, demo, "(Taylor's Version)" etc. are different tracks
+# and are deliberately not here.
+SAME_RECORDING = (r"radio edit|single version|album version|edit|explicit|clean|mono|stereo"
+                  r"|bonus track|extended mix|original mix|(?:\d{4} )?remaster(?:ed)?(?: \d{4})?")
+_TAG = re.compile(rf"\s*(?:[(\[]\s*(?:{SAME_RECORDING})\s*[)\]]|\s-\s(?:{SAME_RECORDING})\s*$)")
+_CREDIT = re.compile(r"\s*[(\[]\s*(?:feat|ft|with)\b[^)\]]*[)\]]|\s(?:feat|ft)\.?\s.*$")
+
+
 def clean(title):
-    """Reduce a title to what identifies the song, for matching."""
-    title = re.sub(r"[(\[][^)\]]*\b(feat|ft|with|explicit|clean)\b[^)\]]*[)\]]", "", title.lower())
-    title = re.sub(r"\s(feat|ft)\.?\s.*", "", title)
-    return re.sub(r"[\W_]+", " ", title).strip()
+    """Reduce a title to what identifies the song, for matching.
+
+    Two titles are the same song when clean() gives the same string. Measured
+    on titles.csv by eval_titles.py.
+    """
+    t = title.translate({0x2019: "", 0x2018: "", 0x27: ""})  # Don't / Don’t -> Dont
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode()  # Café -> Cafe
+    t = t.lower().replace("&", " and ")
+    t = re.sub(r"\bpt\.?\s*(\d)", r"part \1", t)        # Pt. 2 -> part 2
+    t = _CREDIT.sub("", t)                                  # (feat. X), (with X), ft. X
+    prev = None
+    while prev != t:                                        # strip stacked tags: [Radio Edit] (Explicit)
+        prev, t = t, _TAG.sub("", t).strip()
+    return re.sub(r"[\W_]+", " ", t).strip()
 
 
 def campaign_stats(album, singles):

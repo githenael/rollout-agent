@@ -106,7 +106,16 @@ def web_checks(tmp):
         assert ("web_singles" in tools[-1]["input_schema"]["properties"]) == (mode == "web")
 
 
+def title_checks():
+    """clean() must keep its measured accuracy on the labeled title set."""
+    import eval_titles
+    r = eval_titles.evaluate()
+    assert r["precision"] == 1.0, f"false matches: {r['mistakes']}"
+    assert r["recall"] >= 0.95, f"recall fell to {r['recall']:.0%}: {r['mistakes']}"
+
+
 def main():
+    title_checks()
     agent.fetch = fake_fetch
     model = ScriptedModel([
         ("lookup_artist", {"name": "Test Artist"}),
