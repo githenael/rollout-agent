@@ -22,18 +22,23 @@ RELEASES = [
 def fake_fetch(url):
     if "/search/artist" in url:
         return {"data": [{"id": 77, "name": "Test Artist", "nb_fan": 1200}]}
-    return {"data": RELEASES}
+    if url.endswith("/album/4/tracks?limit=100"):
+        return {"data": [{"title": "First (feat. Guest)"}, {"title": "Second"}]}
+    if "/artist/77/albums" in url:
+        return {"data": RELEASES}
+    raise AssertionError(f"unexpected URL: {url}")
 
 
 class ScriptedModel:
     """Plays back a fixed list of moves in place of a real model."""
 
     def __init__(self, moves):
-        self.moves, self.requests = list(moves), []
+        self.moves, self.requests, self.tools = list(moves), [], []
         self.messages = self
 
     def create(self, **request):
         self.requests.append(list(request["messages"]))
+        self.tools = [t["name"] for t in request["tools"]]
         name, args = self.moves.pop(0)
         fields = ({"type": "text", "text": args} if name == "text" else
                   {"type": "tool_use", "id": f"t{len(self.requests)}", "name": name, "input": args})
@@ -69,6 +74,31 @@ def main():
             w.writerow(["Nobody", "Missing", "2024-01-01", "Ghost"])
         total = score.main(truth, tmp)
         assert total == {"right": 1, "listed": 2, "real": 3, "date_ok": 1, "exact": 0}
+
+        # The full version reads the tracklist, and code works out the spacing.
+        good = ScriptedModel([
+            ("get_tracklist", {"release_id": 4}),   # too early: nothing looked up yet
+            ("lookup_artist", {"artist_id": 77}),
+            ("get_tracklist", {"release_id": 4}),
+            ("submit_rollout", {"album_id": 4, "single_ids": [3, 2], "notes": ""}),
+        ])
+        answer = agent.research(good, "Test Artist", "Test Album", out=tmp)
+        assert good.requests[1][-1]["content"][0]["is_error"]
+        assert "Second" in good.requests[3][-1]["content"][0]["content"]
+        assert answer["stats"] == {"singles": 2, "days_between_singles": [28],
+                                   "days_first_single_to_album": 56,
+                                   "days_last_single_to_album": 28}
+        assert "error" in agent.campaign_stats({"date": "0000-00-00"}, [])
+
+        # The baseline must not be offered the tool, or be able to use it.
+        base = ScriptedModel([
+            ("lookup_artist", {"artist_id": 77}),
+            ("get_tracklist", {"release_id": 4}),
+            ("submit_rollout", {"album_id": 4, "single_ids": [2], "notes": ""}),
+        ])
+        agent.research(base, "Test Artist", "Test Album", out=tmp, tracklist=False)
+        assert "get_tracklist" not in base.tools
+        assert base.requests[2][-1]["content"][0]["is_error"]
 
         # A model that never submits must stop at the limit and clear the old answer.
         stuck = ScriptedModel([("lookup_artist", {"artist_id": 77})] * agent.MAX_STEPS)

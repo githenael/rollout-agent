@@ -9,6 +9,7 @@ and returns them with dates. `score.py` checks its answers against yours.
 python3 -m venv .venv && source .venv/bin/activate
 pip install anthropic
 python test_offline.py               # no key needed
+python check_live.py "Artist"        # real Deezer data, still no key
 export ANTHROPIC_API_KEY=...         # from the Claude Console, billed per use
 python agent.py "Artist" "Album"
 ```
@@ -34,21 +35,27 @@ artist,album,album_date,singles
 Some Artist,Some Album,2024-03-01,First Single; Second Single
 ```
 
-Then:
+Then run both versions and compare them:
 
 ```
+python agent.py --truth truth.csv --no-tracklist
+python score.py runs-baseline
 python agent.py --truth truth.csv
 python score.py
 ```
 
-Write the score down, change one thing, and run it again.
+The baseline judges singles by date and title alone. The full version can also
+read the album's tracklist. Write both scores down here:
+
+| Version | Precision | Recall | Exact |
+|---|---|---|---|
+| Baseline | | | |
+| With tracklist | | | |
 
 ## Next steps
 
-1. **Add a `get_tracklist` tool** (`https://api.deezer.com/album/{id}/tracks`).
-   Right now the agent judges campaign singles by date and title alone, so it
-   can't confirm a single is on the album. See whether precision goes up.
-2. Compute the days between singles in plain code. Don't ask the model.
+1. Read the logs of every rollout it got wrong and look for a pattern.
+2. Fix the most common mistake, run again, and add a row to the table.
 3. Add web search for what Deezer lacks: videos, DJ premieres, press.
 
 ## Known limits

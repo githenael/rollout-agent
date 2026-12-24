@@ -1,6 +1,7 @@
 """Compare the agent's answers in runs/ with your hand-coded truth.csv.
 
-    python score.py
+    python score.py                  score runs/
+    python score.py runs-baseline    score the version without get_tracklist
 
 precision: of the singles it listed, how many were right?  (low = over-includes)
 recall:    of the real singles, how many did it find?      (low = misses things)
@@ -74,4 +75,4 @@ def main(truth=HERE / "truth.csv", runs=HERE / "runs"):
 
 
 if __name__ == "__main__":
-    main()
+    main(runs=HERE / (sys.argv[1] if len(sys.argv) > 1 else "runs"))
