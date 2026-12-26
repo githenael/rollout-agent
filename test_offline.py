@@ -114,8 +114,18 @@ def title_checks():
     assert r["recall"] >= 0.95, f"recall fell to {r['recall']:.0%}: {r['mistakes']}"
 
 
+def replay_checks():
+    """The example in docs/ still plays, from first lookup to final answer."""
+    import replay
+    with open(replay.EXAMPLE, encoding="utf-8") as f:
+        shown = "\n".join(replay.lines([json.loads(line) for line in f]))
+    assert "lookup_artist" in shown and "web_search" in shown
+    assert "2016-04-07  Glowed Up" in shown and "hypebeast.com" in shown
+
+
 def main():
     title_checks()
+    replay_checks()
     agent.fetch = fake_fetch
     model = ScriptedModel([
         ("lookup_artist", {"name": "Test Artist"}),

@@ -3,9 +3,9 @@
 Give it an artist and an album. It finds the singles that led up to the album
 and returns them with dates. `score.py` checks its answers against yours.
 
-![Terminal demo: title-matching scores, then the offline test running the real agent loop with a scripted model](docs/demo.gif)
+![The agent looks up KAYTRANADA, reads the album's tracklist, runs five web searches, then lists four singles with dates and sources and explains what it left out](docs/demo.gif)
 
-*`eval_titles.py` scores title matching on 47 labeled pairs. `test_offline.py` runs the real agent loop with a scripted model and fake Deezer data, so it needs no API key. The red "FAILED" line is a scenario that tests what happens when the agent runs out of steps.*
+*A real run on KAYTRANADA's 99.9%, played back from its saved log and sped up. `python replay.py` plays it for you, with no key needed.*
 
 ## Setup
 
@@ -13,6 +13,7 @@ and returns them with dates. `score.py` checks its answers against yours.
 python3 -m venv .venv && source .venv/bin/activate
 pip install anthropic
 python test_offline.py               # no key needed
+python replay.py                     # play back a real run, no key needed
 python check_live.py "Artist"        # real Deezer data, still no key
 read -s "ANTHROPIC_API_KEY?Key: " && export ANTHROPIC_API_KEY   # zsh; billed per use
 python agent.py "Artist" "Album"
