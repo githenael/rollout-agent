@@ -62,8 +62,8 @@ Results on December 26, 2026, with `claude-sonnet-5-6`, one run per album:
 
 - **Web search is what helps.** Deezer has no separate entry for many singles. It had
   none for Caribou's *Honey*, and the web found all four.
-- **The tracklist tool didn't change a single answer,** and doubled the tokens.
-- **The two misses.** Kaytranada's Stuntin came out as a double single that Deezer
+- **The tracklist tool didn't change which singles it found,** and doubled the tokens.
+- **The two albums it got wrong.** Kaytranada's Stuntin came out as a double single that Deezer
   names only after Lover/Friend. The agent says so in its notes, but it can only answer
   with whole releases. It also counted Peggy Gou's I Go (2021), a close call the key
   leaves out.
