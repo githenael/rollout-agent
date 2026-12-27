@@ -109,6 +109,7 @@ def web_checks(tmp):
 def title_checks():
     """clean() must keep its measured accuracy on the labeled title set."""
     import eval_titles
+    assert agent.clean("One Night/All Night (starring Tame Impala)") == agent.clean("One Night/All Night")
     r = eval_titles.evaluate()
     assert r["precision"] == 1.0, f"false matches: {r['mistakes']}"
     assert r["recall"] >= 0.95, f"recall fell to {r['recall']:.0%}: {r['mistakes']}"

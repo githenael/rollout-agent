@@ -33,30 +33,22 @@ To try another model: `export AGENT_MODEL=claude-haiku-5-5`
 
 ## Score it
 
-Hand-code 10 rollouts in `truth.csv` **before** you run the agent on them.
-Separate singles with semicolons, and quote any field that contains a comma:
+`truth.csv` is the answer key: 10 dance albums and the 39 singles that led up to
+them, written **before** the agent ran on any of them. Each row links its source,
+and says why when a song was a close call. The agent only ever sees the artist and
+album.
+
+Only singles that came out before the album or on the same day count. To add an
+album, separate singles with semicolons and quote any field that contains a comma.
+
+Run each version and compare them:
 
 ```
-artist,album,album_date,singles
-Some Artist,Some Album,2024-03-01,First Single; Second Single
-```
-
-Count only singles that came out before the album or on the same day.
-
-Then run each version and compare them:
-
-```
-python agent.py --truth truth.csv --mode baseline
-python agent.py --truth truth.csv --mode tracklist
-python agent.py --truth truth.csv
+python agent.py --truth truth.csv --mode baseline    # Deezer releases only
+python agent.py --truth truth.csv --mode tracklist   # + reads the album's tracklist
+python agent.py --truth truth.csv                    # + searches the web
 python score.py
 ```
-
-| Mode | Precision | Recall | Exact |
-|---|---|---|---|
-| baseline: Deezer releases only | | | |
-| tracklist: + reads the album's tracklist | | | |
-| web: + searches the web | | | |
 
 Web mode costs more: searches are billed on top of tokens, and the results add
 tokens too. Each answer lists its steps, searches and tokens under `cost`.
@@ -64,7 +56,7 @@ tokens too. Each answer lists its steps, searches and tokens under `cost`.
 ## Next steps
 
 1. Read the logs of every rollout it got wrong and look for a pattern.
-2. Fix the most common mistake, run again, and add a row to the table.
+2. Fix the most common mistake and run again.
 3. Collect more per rollout: videos, DJ premieres, label status.
 
 ## Known limits
@@ -73,6 +65,8 @@ tokens too. Each answer lists its steps, searches and tokens under `cost`.
   confirm the page gives that date. Open the link before you rely on it.
 - Deezer dates can reflect a re-upload instead of the original release.
 - Scores on 10 rollouts are rough. One changed answer can move them a lot.
+- Most of the answer key comes from Wikipedia, which the agent can also find, so web
+  mode is partly tested on finding and reading the same page.
 
 ## Matching song titles (`clean()`), measured
 

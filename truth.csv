@@ -1,1 +1,11 @@
-artist,album,album_date,singles
+artist,album,album_date,singles,source,note
+Disclosure,Settle,2013-06-03,Latch; White Noise; You & Me; When a Fire Starts to Burn,https://en.wikipedia.org/wiki/Settle_(album),
+Daft Punk,Random Access Memories,2013-05-17,Get Lucky,https://en.wikipedia.org/wiki/Random_Access_Memories,
+Bicep,Isles,2021-01-22,Atlas; Apricots; Saku; Sundial,https://en.wikipedia.org/wiki/Isles_(Bicep_album),
+Fred again..,Actual Life 3 (January 1 - September 9 2022),2022-10-28,Danielle (Smile on My Face); Bleu (Better with Time); Kammy (Like I Do); Delilah (Pull Me Out of This); Clara (The Night Is Dark),https://en.wikipedia.org/wiki/Actual_Life_3_(January_1_%E2%80%93_September_9_2022),
+Romy,Mid Air,2023-09-08,Strong; Enjoy Your Life; Loveher; The Sea,https://en.wikipedia.org/wiki/Mid_Air_(Romy_album),
+Justice,Hyperdrama,2024-04-26,One Night/All Night; Generator; Incognito; Saturnine,https://en.wikipedia.org/wiki/Hyperdrama,"Also checked against Mixmag, which calls Saturnine the fourth single"
+KAYTRANADA,Timeless,2024-06-07,Lover/Friend; Stuntin; Drip Sweat,https://en.wikipedia.org/wiki/Timeless_(Kaytranada_album),Stuntin is a bonus track. Also checked against Uproxx
+Peggy Gou,I Hear You,2024-06-07,(It Goes Like) Nanana; I Believe in Love Again; 1+1=11; Lobster Telephone,https://en.wikipedia.org/wiki/I_Hear_You_(album),"I Go is on the album but came out in 2021, before the campaign, so it isn't counted"
+Jamie xx,In Waves,2024-09-20,Baddy on the Floor; Treat Each Other Right; Life; All You Children; Dafodil; Waited All Night,https://en.wikipedia.org/wiki/In_Waves_(Jamie_xx_album),"Idontknow, Let's Do It Again, Kill Dem and It's So Good are earlier standalone singles, so they aren't counted"
+Caribou,Honey,2024-10-04,Honey; Broke My Heart; Volume; Come Find Me,https://en.wikipedia.org/wiki/Honey_(Caribou_album),Also checked against Mixmag
