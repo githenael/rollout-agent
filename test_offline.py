@@ -110,6 +110,9 @@ def title_checks():
     """clean() must keep its measured accuracy on the labeled title set."""
     import eval_titles
     assert agent.clean("One Night/All Night (starring Tame Impala)") == agent.clean("One Night/All Night")
+    assert agent.clean("Get Lucky (Radio Edit - feat. A and B)") == agent.clean("Get Lucky")
+    assert agent.clean("Song (Live - feat. A)") != agent.clean("Song")
+    assert score.songs("One Night/All Night | Generator") == {"one night all night", "generator"}
     r = eval_titles.evaluate()
     assert r["precision"] == 1.0, f"false matches: {r['mistakes']}"
     assert r["recall"] >= 0.95, f"recall fell to {r['recall']:.0%}: {r['mistakes']}"

@@ -1,0 +1,29 @@
+{
+  "album": {
+    "id": 526138472,
+    "title": "Hyperdrama",
+    "type": "album",
+    "date": "2024-04-26"
+  },
+  "singles": [
+    {
+      "id": 526422592,
+      "title": "One Night/All Night | Generator",
+      "type": "single",
+      "date": "2024-01-24",
+      "source": "deezer"
+    }
+  ],
+  "stats": {
+    "singles": 1,
+    "days_between_singles": [],
+    "days_first_single_to_album": 93,
+    "days_last_single_to_album": 93
+  },
+  "notes": "Artist is Justice, the French duo (ID 6404). The only pre-album single listed on Deezer is the two-track \"One Night/All Night | Generator\" (2024-01-24), so there is one release ID covering two songs. From memory, not verified here, other tracks such as \"Incognito\" and \"Saturnine\" may also have been put out before the album, but they don't appear as separate releases in this discography, so they are not included. The campaign list may therefore be incomplete. Remix singles dated after the album are excluded.",
+  "cost": {
+    "steps": 3,
+    "searches": 0,
+    "tokens": 5932
+  }
+}

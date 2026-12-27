@@ -1,0 +1,46 @@
+{
+  "album": {
+    "id": 820131441,
+    "title": "Honey",
+    "type": "album",
+    "date": "2024-10-04"
+  },
+  "singles": [
+    {
+      "title": "Honey",
+      "date": "2024-04-08",
+      "source": "https://nialler9.com/caribou-releases-ukg-inspired-song-honey/"
+    },
+    {
+      "title": "Broke My Heart",
+      "date": "2024-06-03",
+      "source": "https://www.thelineofbestfit.com/news/caribou-return-with-new-single-broke-my-heart"
+    },
+    {
+      "title": "Volume",
+      "date": "2024-07-31",
+      "source": "https://thequietus.com/news/caribou-shares-new-single-volume/"
+    },
+    {
+      "title": "Come Find Me",
+      "date": "2024-08-28",
+      "source": "https://consequence.net/2024/08/caribou-honey-new-album-announcement/"
+    }
+  ],
+  "stats": {
+    "singles": 4,
+    "days_between_singles": [
+      56,
+      58,
+      28
+    ],
+    "days_first_single_to_album": 179,
+    "days_last_single_to_album": 37
+  },
+  "notes": "Artist is Caribou ID 3892 (Dan Snaith). Deezer's artist listing has no separate entry for any of the four pre-album singles, so all are web-sourced. All four are on the 12-track album. 'Broke My Heart Remixes' (Deezer 820136011, 2024-07-11) includes the original but is a remix release, so it is excluded. Wikipedia's prose says June 2 for 'Broke My Heart', but its singles box and news reports say June 3. 'Honey' was called a standalone single when released, before the album was announced; it is the title track, so it is counted. 'Climbing (Solomun Remix)' (2025) is a post-album remix. No further pre-release single was seen between 2024-08-28 and 2024-10-04.",
+  "cost": {
+    "steps": 4,
+    "searches": 4,
+    "tokens": 67571
+  }
+}

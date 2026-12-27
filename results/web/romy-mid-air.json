@@ -1,0 +1,54 @@
+{
+  "album": {
+    "id": 477355905,
+    "title": "Mid Air",
+    "type": "album",
+    "date": "2023-09-08"
+  },
+  "singles": [
+    {
+      "id": 367954217,
+      "title": "Strong",
+      "type": "single",
+      "date": "2022-11-14",
+      "source": "deezer"
+    },
+    {
+      "id": 419788397,
+      "title": "Enjoy Your Life",
+      "type": "single",
+      "date": "2023-04-11",
+      "source": "deezer"
+    },
+    {
+      "id": 442320337,
+      "title": "Loveher",
+      "type": "single",
+      "date": "2023-06-07",
+      "source": "deezer"
+    },
+    {
+      "id": 460236475,
+      "title": "The Sea",
+      "type": "single",
+      "date": "2023-07-25",
+      "source": "deezer"
+    }
+  ],
+  "stats": {
+    "singles": 4,
+    "days_between_singles": [
+      148,
+      57,
+      48
+    ],
+    "days_first_single_to_album": 298,
+    "days_last_single_to_album": 45
+  },
+  "notes": "All four singles are on the album tracklist, and Deezer dates match those on Wikipedia. Excluded \"She's on My Mind\": Wikipedia lists it as a single dated 11 Dec 2023, after the 8 Sep 2023 release. Excluded \"Lifetime\" (2020) and \"Lights Out\" (2022), which are not on the album, and the remixes.",
+  "cost": {
+    "steps": 4,
+    "searches": 1,
+    "tokens": 28127
+  }
+}

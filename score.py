@@ -2,6 +2,7 @@
 
     python score.py              score every mode you have run, side by side
     python score.py baseline     score one mode
+    python score.py --saved      score the runs kept in results/, no key needed
 
 precision: of the singles it listed, how many were right?  (low = over-includes)
 recall:    of the real singles, how many did it find?      (low = misses things)
@@ -23,9 +24,14 @@ def close(a, b, days=3):
         return False
 
 
+def songs(title):
+    """The songs on a release. Deezer names a double single "Song | Other Song"."""
+    return {clean(part) for part in title.split(" | ")}
+
+
 def score_row(row, answer):
     real = {clean(s) for s in row["singles"].split(";") if s.strip()}
-    got = {clean(s["title"]) for s in answer["singles"]} if answer else set()
+    got = {song for s in answer["singles"] for song in songs(s["title"])} if answer else set()
     return {
         "right": len(real & got), "listed": len(got), "real": len(real),
         "date_ok": bool(answer) and close(answer["album"]["date"], row["album_date"].strip()),
@@ -68,16 +74,18 @@ def score_runs(truth, runs):
 
 
 def main(chosen):
+    runs = HERE / ("results" if "--saved" in chosen else "runs")
+    chosen = [m for m in chosen if m != "--saved"]
     wrong = [m for m in chosen if m not in MODES]
     if wrong:
         sys.exit(f"Unknown mode {wrong[0]!r}. Pick from: {', '.join(MODES)}")
-    ran = [m for m in chosen or MODES if any((HERE / "runs" / m).glob("*.json"))]
+    ran = [m for m in chosen or MODES if any((runs / m).glob("*.json"))]
     if not ran:
         sys.exit("No runs to score yet. Try: python agent.py --truth truth.csv")
     totals = {}
     for mode in ran:
         print(f"\n===== {mode} =====")
-        totals[mode] = score_runs(HERE / "truth.csv", HERE / "runs" / mode)
+        totals[mode] = score_runs(HERE / "truth.csv", runs / mode)
     if len(ran) > 1:
         print(f"\n{'mode':12}{'precision':>10}{'recall':>8}{'exact':>7}")
         for mode, t in totals.items():

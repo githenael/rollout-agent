@@ -1,0 +1,48 @@
+{
+  "album": {
+    "id": 321121537,
+    "title": "Settle (Deluxe)",
+    "type": "album",
+    "date": "2014-04-15"
+  },
+  "singles": [
+    {
+      "id": 5960436,
+      "title": "Latch",
+      "type": "single",
+      "date": "2012-10-08",
+      "source": "deezer"
+    },
+    {
+      "title": "White Noise",
+      "date": "2013-02-01",
+      "source": "https://en.wikipedia.org/wiki/Settle_(album)"
+    },
+    {
+      "title": "You & Me",
+      "date": "2013-04-28",
+      "source": "https://en.wikipedia.org/wiki/Settle_(album)"
+    },
+    {
+      "title": "When a Fire Starts to Burn",
+      "date": "2013-05-24",
+      "source": "https://en.wikipedia.org/wiki/Settle_(album)"
+    }
+  ],
+  "stats": {
+    "singles": 4,
+    "days_between_singles": [
+      116,
+      86,
+      26
+    ],
+    "days_first_single_to_album": 554,
+    "days_last_single_to_album": 326
+  },
+  "notes": "Deezer has no original standard edition; used Settle (Deluxe), the closest one (its 2014-04-15 date is not the original release; the album came out around 31 May to 3 June 2013). All four singles are on it. F for You was heard before the album (Consequence, 23 May 2013), but its single release was 2 Aug 2013, so it is excluded, as are Help Me Lose My Mind and Voices. Capital FM says both 28 April and 28 May for You & Me; 28 April is corroborated by Consequence and Wikipedia. White Noise's 1 Feb date rests on Wikipedia only.",
+  "cost": {
+    "steps": 4,
+    "searches": 2,
+    "tokens": 60315
+  }
+}

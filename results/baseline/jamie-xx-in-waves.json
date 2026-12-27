@@ -1,0 +1,70 @@
+{
+  "album": {
+    "id": 635823711,
+    "title": "In Waves",
+    "type": "album",
+    "date": "2024-09-20"
+  },
+  "singles": [
+    {
+      "id": 564464952,
+      "title": "Baddy On The Floor",
+      "type": "single",
+      "date": "2024-04-15",
+      "source": "deezer"
+    },
+    {
+      "id": 587666172,
+      "title": "Treat Each Other Right",
+      "type": "single",
+      "date": "2024-06-04",
+      "source": "deezer"
+    },
+    {
+      "id": 592935072,
+      "title": "Life",
+      "type": "single",
+      "date": "2024-06-17",
+      "source": "deezer"
+    },
+    {
+      "id": 609733222,
+      "title": "All You Children",
+      "type": "single",
+      "date": "2024-07-30",
+      "source": "deezer"
+    },
+    {
+      "id": 626073851,
+      "title": "Dafodil",
+      "type": "ep",
+      "date": "2024-08-29",
+      "source": "deezer"
+    },
+    {
+      "id": 635024671,
+      "title": "Waited All Night",
+      "type": "single",
+      "date": "2024-09-18",
+      "source": "deezer"
+    }
+  ],
+  "stats": {
+    "singles": 6,
+    "days_between_singles": [
+      50,
+      13,
+      43,
+      30,
+      20
+    ],
+    "days_first_single_to_album": 158,
+    "days_last_single_to_album": 2
+  },
+  "notes": "Chose the original album (2024-09-20), not the 2025 Deluxe. The tool gives only titles, types and dates, so which songs are on the album and which releases promoted it come from my background knowledge, not from Deezer data.\nIncluded: Baddy On The Floor, Treat Each Other Right, Life, All You Children, Dafodil, Waited All Night.\nDafodil is listed as an EP; I counted it as the single for that song.\nExcluded: It's So Good (Jan 2024), KILL DEM and LET'S DO IT AGAIN (2022). I believe none is on the original tracklist, but It's So Good in particular is a judgement call as it came shortly before the campaign.",
+  "cost": {
+    "steps": 3,
+    "searches": 0,
+    "tokens": 5130
+  }
+}

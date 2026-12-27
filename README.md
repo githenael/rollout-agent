@@ -50,14 +50,36 @@ python agent.py --truth truth.csv                    # + searches the web
 python score.py
 ```
 
-Web mode costs more: searches are billed on top of tokens, and the results add
-tokens too. Each answer lists its steps, searches and tokens under `cost`.
+Results on December 26, 2026, with `claude-sonnet-5-6`, one run per album:
+
+| Mode | Precision | Recall | Exact albums | Tokens per album |
+|---|---|---|---|---|
+| baseline: Deezer releases only | 100% | 74% | 6 of 10 | 7,000 |
+| tracklist: + reads the album's tracklist | 100% | 74% | 6 of 10 | 14,000 |
+| web: + searches the web | 97% | 97% | 8 of 10 | 50,000 |
+
+`python score.py --saved` works these out from the answers in `results/`. No key needed.
+
+- **Web search is what helps.** Deezer has no separate entry for many singles. It had
+  none for Caribou's *Honey*, and the web found all four.
+- **The tracklist tool didn't change a single answer,** and doubled the tokens.
+- **The two misses.** Kaytranada's Stuntin came out as a double single that Deezer
+  names only after Lover/Friend. The agent says so in its notes, but it can only answer
+  with whole releases. It also counted Peggy Gou's I Go (2021), a close call the key
+  leaves out.
+- **One wrong album date.** Deezer doesn't list the original *Settle*, so the agent used
+  a 2014 edition.
+
+**The scoring was fixed after the run.** The first scores were 93% precision and 67%
+recall for baseline and tracklist, and 92% and 90% for web. Two right answers had been
+marked wrong: "Get Lucky (Radio Edit - feat. ...)", and "One Night/All Night |
+Generator", which is two songs on one release. The agent and its answers didn't change.
 
 ## Next steps
 
-1. Read the logs of every rollout it got wrong and look for a pattern.
-2. Fix the most common mistake and run again.
-3. Collect more per rollout: videos, DJ premieres, label status.
+1. Let the agent name the songs on a release, so a double single counts in full.
+2. Drop the tracklist tool, or find an album where it helps.
+3. Score 10 albums it hasn't seen, since these results shaped the scoring.
 
 ## Known limits
 
