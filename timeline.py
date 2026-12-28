@@ -47,8 +47,11 @@ reviews, chart positions and earlier unrelated work.
 
 How to work:
 - Search, then open the most useful pages. One good roundup beats five short posts.
-- Each entry needs a page you opened and 5 to 30 words copied from it exactly as written.
+- Each entry needs a page you opened and 5 to 40 words copied from it exactly as written.
   A search result you didn't open doesn't count.
+- The quote must name what the entry is about: the song, city, show, outlet or album. Put that
+  name in about. "The video came out a day later" proves little, so start the quote
+  earlier, where the song is named.
 - One event per entry. A single and a show on the same day are two entries.
 - date is when it happened, not when the article ran. Use YYYY-MM if the day is unknown.
 - Check it's the right artist and the right album.
@@ -67,13 +70,14 @@ SUBMIT = {
             "album_date": {"type": "string", "description": "YYYY-MM-DD"},
             "events": {"type": "array", "items": {
                 "type": "object",
-                "required": ["date", "kind", "what", "source_url", "quote"],
+                "required": ["date", "kind", "what", "about", "source_url", "quote"],
                 "properties": {
                     "date": {"type": "string", "description": "YYYY-MM-DD, or YYYY-MM"},
                     "kind": {"type": "string", "enum": list(KINDS)},
                     "what": {"type": "string", "description": "One short plain sentence. Name the song, city or show."},
+                    "about": {"type": "string", "description": "The name this is about, as the quote writes it: a song, city, show, outlet or album"},
                     "source_url": {"type": "string", "description": "A page you opened"},
-                    "quote": {"type": "string", "description": "5 to 30 words copied exactly from that page"},
+                    "quote": {"type": "string", "description": "5 to 40 words copied exactly from that page, including the name in about"},
                 },
             }},
             "notes": {"type": "string"},
@@ -101,6 +105,11 @@ def on_page(quote, text):
     """Is the quote really there? Spacing and punctuation may differ, words may not."""
     q = plain(quote)
     return len(q.split()) >= 4 and f" {q} " in f" {plain(text)} "
+
+
+def names(about, quote):
+    """Does the quote name what the entry is about?"""
+    return bool(plain(about)) and f" {plain(about)} " in f" {plain(quote)} "
 
 
 def parse(date):
@@ -155,9 +164,11 @@ def submit_timeline(pages, album_date, events, notes, last_try=False):
         elif text is None:
             wrong.append(f"{where}: you didn't open {e['source_url']}. Open it, or cite a page you did open")
         elif not on_page(e["quote"], text):
-            wrong.append(f"{where}: those words aren't on the page. Copy 5 to 30 words exactly, or drop it")
+            wrong.append(f"{where}: those words aren't on the page. Copy 5 to 40 words exactly, or drop it")
+        elif not names(e["about"], e["quote"]):
+            wrong.append(f"{where}: the quote doesn't name {e['about']!r}. Quote the part that does, or drop it")
         else:
-            kept.append({**{k: e[k] for k in ("date", "kind", "what", "source_url", "quote")},
+            kept.append({**{k: e[k] for k in ("date", "kind", "what", "about", "source_url", "quote")},
                          "date_on_page": shows_date(e["date"], text, e["source_url"])})
     if wrong and not (last_try and kept):
         raise ValueError("Fix these and submit the whole timeline again:\n" + "\n".join(wrong))

@@ -13,7 +13,7 @@ import timeline as t
 
 PAGE = "https://example.com/2024/03/01/news"
 TEXT = "Published March 1, 2024. Test Artist announced the album today & shared “Hidden,” a new single."
-GOOD = {"date": "2024-03-01", "kind": "single", "what": "Hidden comes out", "source_url": PAGE,
+GOOD = {"date": "2024-03-01", "kind": "single", "what": "Hidden comes out", "about": "Hidden", "source_url": PAGE,
         "quote": "announced the album today & shared \"Hidden\""}
 
 
@@ -66,6 +66,8 @@ def main():
     fails({"source_url": "https://example.com/other"}, "didn't open")
     fails({"quote": "announced the album yesterday & shared"}, "aren't on the page")
     fails({"quote": "the album"}, "aren't on the page")  # too short to prove anything
+    fails({"quote": "Test Artist announced the album today"}, "doesn't name 'Hidden'")
+    fails({"about": "“”"}, "doesn't name")
     fails({"date": "March 1"}, "must be YYYY-MM-DD")
     fails({"date": "2024-05-01"}, "after the album")
     fails({"kind": "rumor"}, "kind must be")
