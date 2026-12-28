@@ -68,6 +68,8 @@ SUBMIT = {
         "required": ["album_date", "events", "notes"],
         "properties": {
             "album_date": {"type": "string", "description": "YYYY-MM-DD"},
+            "artist_name": {"type": "string", "description": "The artist, spelled and capitalized the way they do"},
+            "album_name": {"type": "string", "description": "The album, spelled and capitalized officially"},
             "events": {"type": "array", "items": {
                 "type": "object",
                 "required": ["date", "kind", "what", "about", "source_url", "quote"],
@@ -141,7 +143,7 @@ def shows_date(date, text, url=""):
     return any(f" {s} " in flat or f" {s} " in f" {plain(url)} " for s in slashed)
 
 
-def submit_timeline(pages, album_date, events, notes, last_try=False):
+def submit_timeline(pages, album_date, events, notes, artist_name="", album_name="", last_try=False):
     """The timeline with every quote confirmed. Raises ValueError with what to fix.
 
     On the last try, entries that still fail are dropped and listed, not returned."""
@@ -173,7 +175,7 @@ def submit_timeline(pages, album_date, events, notes, last_try=False):
     if wrong and not (last_try and kept):
         raise ValueError("Fix these and submit the whole timeline again:\n" + "\n".join(wrong))
     kept.sort(key=lambda e: e["date"])
-    return {"album_date": album_date, "events": kept, "dropped": wrong, "notes": notes,
+    return {"artist": artist_name, "album": album_name, "album_date": album_date, "events": kept, "dropped": wrong, "notes": notes,
             "titles": {e["source_url"]: pages[e["source_url"]].split("\n")[0].strip() for e in kept}}
 
 
@@ -247,7 +249,7 @@ def run(client, artist, album, log, mode="web", watch=None):
                 if call.name != "submit_timeline":
                     raise ValueError(f"Unknown tool: {call.name}")
                 answer = submit_timeline(pages, **call.input, last_try=rejected >= MAX_REJECTIONS)
-                answer.update(artist=artist, album=album, blocked_sites=sorted(blocked), cost={
+                answer.update(artist=answer["artist"] or artist, album=answer["album"] or album, blocked_sites=sorted(blocked), cost={
                     "steps": step, "searches": searches, "pages": opens, "tokens": tokens})
                 log({"step": step, "answer": answer})
                 return answer

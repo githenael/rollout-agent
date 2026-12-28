@@ -21,6 +21,12 @@ A transit map for album rollouts, in the same family as
 - No album covers or photos. They belong to other people.
 - Article cards are sized by how many stops they back.
 
+## Pages
+- **Find a rollout** is the front page. Maps made there are listed under the form.
+- **Examples** holds the scored albums, each as a card with its real map in miniature. Gray stops
+  show there too, so the score and the picture always agree.
+- With no server to run searches, Examples becomes the front page.
+
 ## Mapping a new album
 - The form's two boxes are the two ends of a line, like Drake Number's From and To.
 - While the agent works, each search and article is a stop on a plain ink line. The four line

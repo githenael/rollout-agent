@@ -99,7 +99,8 @@ its own it only shows the saved maps.
 
 ### Map a new album from the browser
 
-`server.py` adds a "Map an album" page. Type an artist and an album, watch each search and
+`server.py` adds the "Find a rollout" page, which becomes the front page. The three scored albums
+are under Examples. Type an artist and an album, watch each search and
 article come in, and the map draws itself at the end.
 
 ```
@@ -118,11 +119,25 @@ To put it online, run `python server.py --online` with these set:
 | `DAILY_RUNS` | Most runs in any 24 hours, 5 unless set. Failed and stopped runs count too |
 | `DATA_DIR` | Where finished maps are saved. Point it at a disk that survives a redeploy |
 
+**How the passcode is protected**
+
+- It's only ever sent inside an encrypted request, never in an address, and the page forgets it when
+  you reload or close it.
+- The server keeps a fingerprint of it, not the passcode, and logs nothing about requests.
+- Ten wrong tries in 15 minutes locks everyone out until it passes, however many come at once.
+- There's no database and nothing typed is ever run as a command, so there's nothing to inject into.
+- `test_server.py` tries to break in, then searches every reply, log, saved file and model request
+  for the passcode and the API key.
+
+What code can't protect: the hosting account itself, or a passcode that's easy to guess or shared.
+Use a long random one (`openssl rand -base64 18`), and seal it and the API key in Railway.
+
 Anyone can look at finished maps and follow a run in progress. Only one run goes at a time,
 each stops after 20 minutes, and an album that's already mapped opens for free. New maps say
 "not checked", because only the first three were scored against an answer key.
 
-`railway.json` has what Railway needs. Also set a monthly spending limit in the Anthropic
+`railway.json` has what Railway needs. The live site is on Vercel, and `web/vercel.json` passes its
+`/api` requests to the Railway server. If you deploy your own, put your server's address there. Also set a monthly spending limit in the Anthropic
 Console, so a leaked passcode can't cost more than that.
 
 ## Timeline: the whole campaign, not just the singles
