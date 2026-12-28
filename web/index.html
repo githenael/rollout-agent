@@ -15,13 +15,15 @@
     <nav class="tabs" id="tabs" aria-label="Albums"></nav>
   </div>
 </header>
-<main class="page">
+<main class="page" id="run" hidden></main>
+<main class="page" id="album">
   <div class="head">
     <h1 id="title"></h1>
     <p class="lede" id="lede"></p>
   </div>
   <section class="map" id="map" aria-label="Rollout map"></section>
   <p class="key" id="key"></p>
+  <details class="notes" id="notes" hidden><summary>What the agent couldn’t confirm</summary><p></p></details>
   <section class="stop" id="stop" aria-live="polite"></section>
   <section class="coverage">
     <h2 id="coverage-title"></h2>
@@ -33,5 +35,6 @@
 </footer>
 <script src="data.js"></script>
 <script src="map.js"></script>
+<script src="run.js"></script>
 </body>
 </html>

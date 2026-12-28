@@ -3,6 +3,8 @@
     python build_web.py                      the saved answers in results/timeline
     python build_web.py --from timelines     your own runs
 
+server.py uses the same code to add albums while it's running.
+
 An album can have two runs, web and press. The same event in both becomes one stop
 with both articles attached. For albums in the answer key, events neither run found
 are added as missed stops, so the page shows the agent's gaps too.
@@ -15,7 +17,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from agent import HERE, slug
-from timeline import MODES, pair_up, parse
+from timeline import MODES, pair_up, parse, plain
 
 LINES = {"announcement": "news", "single": "music", "video": "music", "album": "album", "show": "live",
          "press": "press", "social": "press", "other": "press"}
@@ -49,13 +51,14 @@ def near(a, b):
 
 
 def merge(events):
-    """One stop per event. Same name at about the same time means the same event."""
+    """One stop per event. The same name at about the same time in both runs is the same event."""
     stops = []
     for e in events:
         source = {"url": e["source_url"], "quote": e["quote"], "dated": e["date_on_page"]}
-        same = next((s for s in stops if s["name"] == e["name"] and near(s["date"], e["date"])), None)
+        same = next((s for s, mode in stops if mode != e["mode"] and s["name"] == e["name"]
+                     and near(s["date"], e["date"])), None)
         if not same:
-            stops.append({k: e[k] for k in ("name", "date", "line", "kind", "what")} | {"sources": [source]})
+            stops.append(({k: e[k] for k in ("name", "date", "line", "kind", "what")} | {"sources": [source]}, e["mode"]))
             continue
         if source["url"] not in [s["url"] for s in same["sources"]]:
             same["sources"].append(source)
@@ -63,7 +66,29 @@ def merge(events):
             same.update(date=e["date"], what=e["what"])
         if same["kind"] == "social" and e["kind"] == "announcement":
             same.update(kind=e["kind"], line=e["line"])
-    return stops
+    return [s for s, _ in stops]
+
+
+def one_release(stops, date):
+    """The map ends at release day, so there has to be exactly one stop for it."""
+    out = [s for s in stops if s["line"] == "album"]
+    main = min(out, key=lambda s: (s["date"] != date, s["date"]), default=None)
+    for s in out:
+        if s is not main:
+            s["line"] = "music"  # a vinyl edition, say
+    if not main:
+        stops.append({"name": "Release day", "date": date, "line": "album", "kind": "album",
+                      "what": "The agent gave this date without quoting an article for it.", "sources": []})
+
+
+def name_of(e, album):
+    """A short name for the map, from what the agent said the event is about."""
+    about = e.get("about") or e["what"]
+    if e["kind"] == "announcement" and plain(about) == plain(album):
+        return "Album announced"
+    if e["kind"] == "video" and "video" not in about.lower():
+        about += " video"
+    return about if len(about) <= 26 else about[:25].rstrip() + "…"
 
 
 def load(folder, names):
@@ -73,28 +98,29 @@ def load(folder, names):
         for path in sorted((folder / mode).glob("*.json")):
             run = json.loads(path.read_text(encoding="utf-8"))
             album = albums.setdefault(path.stem, {"artist": run["artist"], "album": run["album"],
-                                                  "date": run["album_date"], "events": [], "headlines": {}})
+                                                  "date": run["album_date"], "events": [], "headlines": {},
+                                                  "notes": run.get("notes", "")})
             album["headlines"].update(run.get("titles", {}))
             given = names["stops"].get(f"{mode}/{path.stem}", [])
             by_hand = len(given) == len(run["events"]) and "about" not in run["events"][0]
             for i, e in enumerate(run["events"]):
-                line, _, name = given[i].rpartition(":") if by_hand else ("", "", e.get("about") or e["what"][:28])
-                if not by_hand and e["kind"] == "video":
-                    name += " video"
-                album["events"].append({**e, "name": name, "line": line or LINES[e["kind"]],
-                                        "quote": shorten(e.get("quote") or e["quote_start"])})
+                line, _, name = given[i].rpartition(":") if by_hand else ("", "", name_of(e, run["album"]))
+                album["events"].append({**e, "name": name, "line": line or LINES[e["kind"]], "mode": mode,
+                                        "quote": e.get("quote") or shorten(e["quote_start"])})
     return albums
 
 
-def build(folder):
+def build(folder, more=None):
+    """Every album in folder, plus any in `more` that folder doesn't have."""
     names = json.loads((HERE / "web" / "names.json").read_text(encoding="utf-8"))
     truth = defaultdict(list)
     with open(HERE / "timeline_truth.csv", newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             truth[slug(row["artist"], row["album"])].append(row)
     out = []
-    for key, album in load(folder, names).items():
+    for key, album in {**(load(more, names) if more else {}), **load(folder, names)}.items():
         stops = merge(album["events"])
+        one_release(stops, album["date"])
         rows = truth[key]
         found = pair_up(rows, album["events"])
         for i, row in enumerate(rows):
@@ -109,7 +135,9 @@ def build(folder):
             for source in s["sources"]:
                 if not s.get("missed"):
                     articles[source["url"]] += 1
-        out.append({"id": slug("", album["album"]), "artist": album["artist"], "album": album["album"], "date": album["date"],
+        # Scored albums get the short address. Others use both names, since albums can share a title.
+        out.append({"id": slug("", album["album"]) if rows else key, "checked": bool(rows),
+                    "notes": "" if rows else album["notes"], "artist": album["artist"], "album": album["album"], "date": album["date"],
                     "stops": stops, "articles": {
                         url: {"outlet": outlet(url), "headline": headlines.get(url, "")}
                         for url in {**articles, **{s["sources"][0]["url"]: 0 for s in stops if s.get("missed")}}}})
