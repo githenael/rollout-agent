@@ -20,25 +20,23 @@ function longDate(d) {
 const shortDate = d => d.length === 7 ? `in ${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)}` : `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8)}`;
 
 // A stop with only a month sits in the middle of the part of it that came before release.
-function place(stop) {
-  if (stop.line === 'album') return time(album.date);
+function place(stop, a = album) {
+  if (stop.line === 'album') return time(a.date);
   if (stop.date.length === 10) return time(stop.date);
   const first = time(stop.date);
   const next = Date.UTC(+stop.date.slice(0, 4), +stop.date.slice(5, 7), 1);
-  return (first + Math.min(next, time(album.date))) / 2;
+  return (first + Math.min(next, time(a.date))) / 2;
 }
 
 function open(id) {
-  album = window.ROLLOUTS.find(a => a.id === id) || window.ROLLOUTS[0];
+  album = window.ROLLOUTS.find(a => a.id === id);
   stops = album.stops.map(s => ({ ...s, at: place(s) }))
     .sort((a, b) => (a.line === 'album') - (b.line === 'album') || a.at - b.at)
     .map((s, i) => ({ ...s, i }));
   article = null;
   chosen = NARROW.matches ? -1 : 0;
   document.title = `${album.album} by ${album.artist}: Rollout Map`;
-  $('run').hidden = true;
-  $('album').hidden = false;
-  tabs();
+  show('album');
   $('title').textContent = album.album;
   $('lede').textContent = summary();
   const missed = stops.filter(s => s.missed).length;
@@ -55,14 +53,38 @@ function open(id) {
   coverage();
 }
 
-// With the server running there can be many albums, so show a few and link to the rest.
-function tabs() {
-  const all = window.ROLLOUTS, now = $('album').hidden ? null : album;
-  const few = window.CAN_RUN ? all.slice(0, 3) : all;
-  if (now && !few.includes(now)) few[few.length - 1] = now;
-  const name = a => a.album.length > 22 ? a.album.slice(0, 21).trimEnd() + '…' : a.album;
-  $('tabs').innerHTML = (window.CAN_RUN ? `<a href="#new"${now ? '' : ' aria-current="page"'}>Map an album</a>` : '')
-    + few.map(a => `<a href="#${esc(a.id)}"${a === now ? ' aria-current="page"' : ''}>${esc(name(a))}</a>`).join('');
+// The scored albums live under Examples. Anything mapped since then lives on the front page.
+function show(page) {
+  for (const id of ['run', 'examples', 'album']) $(id).hidden = id !== page;
+  const on = page === 'album' ? (album.checked === false ? 'run' : 'examples') : page;
+  const tab = (id, hash, name) => `<a href="#${hash}"${on === id ? ' aria-current="page"' : ''}>${name}</a>`;
+  $('tabs').innerHTML = (window.CAN_RUN === false ? '' : tab('run', '', 'Find a rollout')) + tab('examples', 'examples', 'Examples');
+}
+
+// A map small enough for a card: the same lines and dates, with no names.
+function mini(a) {
+  const end = time(a.date), all = a.stops.filter(s => s.line !== 'album').map(s => ({ ...s, at: place(s, a) }));
+  const start = Math.min(...all.map(s => s.at), end - 7 * DAY), x = t => 46 + (t - start) / (end - start) * 494;
+  const rows = Object.keys(LINES).map(line => all.filter(s => s.line === line).sort((p, q) => p.at - q.at)).filter(r => r.length).sort((p, q) => p[0].at - q[0].at);
+  const y = i => 45 + i * 210 / Math.max(rows.length - 1, 1), from = r => Math.min(x(r[0].at), 508 - 17 * (r.length - 1)) - 24;
+  const line = rows.map((r, i) => `<path class="line" data-line="${r[0].line}" d="M${from(r)} ${i ? y(i - 1) : y(i)}V${y(i)}H540"/>`).reverse().join('');
+  const dots = rows.map((r, i) => {
+    const spots = spread(r.map(s => x(s.at)), 17, 508);   // side by side, and clear of release day
+    return r.map((s, n) => `<circle class="ring${s.missed ? ' missed' : ''}" cx="${spots[n]}" cy="${y(i)}" r="7.5"/>`).join('');
+  }).join('');
+  return `<svg viewBox="0 0 600 300" aria-hidden="true">${line}${dots}<rect class="end" x="523" y="22" width="34" height="${y(rows.length - 1) - 45 + 46}" rx="17"/></svg>`;
+}
+
+function showExamples() {
+  document.title = 'Examples: Rollout Map';
+  show('examples');
+  $('examples').innerHTML = `<div class="head"><h1>Examples</h1>
+    <p class="lede">Three albums used to test the agent. Each one’s real timeline was written down first, to see how much the agent would find.</p></div>
+    <div class="cards">${window.ROLLOUTS.filter(a => a.checked !== false).map(a => {
+    const missed = a.stops.filter(s => s.missed).length;
+    return `<a class="card" href="#${esc(a.id)}">${mini(a)}<h2>${esc(a.album)}</h2><p class="by">${esc(a.artist)}</p>
+      <p>${missed ? `Found ${a.key - missed} of ${a.key} key events` : `Found all ${a.key} key events`} across two runs.</p></a>`;
+  }).join('')}</div>`;
 }
 
 function summary() {
@@ -346,9 +368,11 @@ addEventListener('resize', () => {
 });
 const go = () => {
   const id = decodeURIComponent(location.hash.slice(1));
-  if (id === 'new' && window.CAN_RUN) window.showRun();
-  // Until the server answers, an address it might know shouldn't flash up as some other album.
-  else if (window.CAN_RUN !== undefined || !id || window.ROLLOUTS.some(a => a.id === id)) open(id);
+  if (id === 'examples') showExamples();
+  else if (window.ROLLOUTS.some(a => a.id === id)) open(id);
+  else if (window.CAN_RUN) window.showRun();
+  else if (window.CAN_RUN === false) showExamples();   // no server, so there's nothing to run
+  else show('run');                                    // still waiting to hear from it
 };
 addEventListener('hashchange', () => { go(); scrollTo(0, 0); });
 document.fonts.load('800 16px Overpass').finally(go);

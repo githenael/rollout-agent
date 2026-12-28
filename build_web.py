@@ -40,6 +40,11 @@ def outlet(url):
     return OUTLETS.get(host, host)
 
 
+def tidy(name):
+    """Older answers kept the name as it was typed. Capitalize those typed all in lowercase."""
+    return " ".join(w[:1].upper() + w[1:] for w in name.split(" ")) if name.islower() else name
+
+
 def shorten(quote):
     """Saved answers keep only the first 90 characters. End those on a whole word."""
     return quote if len(quote) < 90 else quote.rsplit(" ", 1)[0].rstrip(",;:") + " …"
@@ -97,13 +102,15 @@ def load(folder, names):
     for mode in MODES:
         for path in sorted((folder / mode).glob("*.json")):
             run = json.loads(path.read_text(encoding="utf-8"))
-            album = albums.setdefault(path.stem, {"artist": run["artist"], "album": run["album"],
+            album = albums.setdefault(path.stem, {"artist": tidy(run["artist"]), "album": tidy(run["album"]),
                                                   "date": run["album_date"], "events": [], "headlines": {},
                                                   "notes": run.get("notes", "")})
             album["headlines"].update(run.get("titles", {}))
             given = names["stops"].get(f"{mode}/{path.stem}", [])
             by_hand = len(given) == len(run["events"]) and "about" not in run["events"][0]
             for i, e in enumerate(run["events"]):
+                if not e["source_url"].startswith(("https://", "http://")):
+                    continue  # only ever link to a web page
                 line, _, name = given[i].rpartition(":") if by_hand else ("", "", name_of(e, run["album"]))
                 album["events"].append({**e, "name": name, "line": line or LINES[e["kind"]], "mode": mode,
                                         "quote": e.get("quote") or shorten(e["quote_start"])})
@@ -136,7 +143,7 @@ def build(folder, more=None):
                 if not s.get("missed"):
                     articles[source["url"]] += 1
         # Scored albums get the short address. Others use both names, since albums can share a title.
-        out.append({"id": slug("", album["album"]) if rows else key, "checked": bool(rows),
+        out.append({"id": slug("", album["album"]) if rows else key, "checked": bool(rows), "key": len(rows),
                     "notes": "" if rows else album["notes"], "artist": album["artist"], "album": album["album"], "date": album["date"],
                     "stops": stops, "articles": {
                         url: {"outlet": outlet(url), "headline": headlines.get(url, "")}

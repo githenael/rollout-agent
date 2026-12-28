@@ -228,3 +228,20 @@ h1 { overflow-wrap: anywhere; }
   .steps-done .now::after { animation: wait 1.4s ease-in-out infinite alternate; }
   @keyframes wait { to { background: #fff; } }
 }
+
+/* ----- examples ----- */
+a.brand { color: inherit; text-decoration: none; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.card { display: block; padding-bottom: 1.1rem; background: var(--paper); border-radius: 6px; overflow: hidden; text-decoration: none; }
+.card svg { display: block; width: 100%; height: auto; border-bottom: 2px solid var(--ground); }
+.card h2, .card p { padding: 0 1.25rem; }
+.card h2 { margin-top: 1.15rem; font-size: 1.7rem; font-weight: 900; letter-spacing: -0.025em; }
+.card .by { margin: 0.2rem 0 0.7rem; font-weight: 700; }
+.card .ring { fill: var(--paper); stroke: var(--ink); stroke-width: 4; }
+.card .ring.missed { fill: var(--ground); stroke: #97a1b8; }
+.card:hover h2 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+@media (max-width: 60rem) { .cards { grid-template-columns: 1fr; } }
+@media (min-width: 40rem) and (max-width: 60rem) {
+  .card { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; padding: 0; }
+  .card svg { grid-row: 1 / 4; border: 0; border-right: 2px solid var(--ground); }
+}

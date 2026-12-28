@@ -11,12 +11,15 @@
 <body>
 <header class="sign">
   <div class="sign-in">
-    <p class="brand"><span class="bullet" aria-hidden="true">R</span>Rollout Map</p>
-    <nav class="tabs" id="tabs" aria-label="Albums"></nav>
+    <a class="brand" href="#"><span class="bullet" aria-hidden="true">R</span>Rollout Map</a>
+    <nav class="tabs" id="tabs" aria-label="Pages"></nav>
   </div>
 </header>
-<main class="page" id="run" hidden></main>
-<main class="page" id="album">
+<main class="page" id="run">
+  <div class="head"><h1>Find a rollout</h1></div>
+</main>
+<main class="page" id="examples" hidden></main>
+<main class="page" id="album" hidden>
   <div class="head">
     <h1 id="title"></h1>
     <p class="lede" id="lede"></p>
@@ -31,7 +34,7 @@
   </section>
 </main>
 <footer class="foot">
-  <p>An AI agent searched the web, read these articles and pulled out the events. Code checked that every quote is really on its page. Dates and names can still be wrong, so open the article before you rely on one. <a href="https://github.com/githenael/rollout-agent">See how it works and how it scored</a>.</p>
+  <p>An AI agent searches the web, reads articles and pulls out the events. Code checks that every quote is really on its page. Dates and names can still be wrong, so open the article before you rely on one. <a href="https://github.com/githenael/rollout-agent">See how it works and how it scored</a>.</p>
 </footer>
 <script src="data.js"></script>
 <script src="map.js"></script>

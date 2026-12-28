@@ -11,6 +11,7 @@ Settings, all from the environment:
     PORT                8000 unless set
 """
 import argparse
+import hashlib
 import hmac
 import json
 import os
@@ -29,7 +30,20 @@ from timeline import MODES, opened, run
 SHIPPED = HERE / "results" / "timeline"
 DAY = 24 * 60 * 60
 MAX_MINUTES = 20
+MAX_WRONG, WRONG_MINUTES = 10, 15  # wrong passcodes before everyone has to wait
 MAX_NAME = 80
+
+
+# Sent with every page. Only this site's own scripts run, they can only talk to this site, and no
+# other site can put it in a frame. web/vercel.json sends the same ones.
+HEADERS = {
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                               "font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; "
+                               "base-uri 'none'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Strict-Transport-Security": "max-age=31536000",
+}
 
 
 class Refused(Exception):
@@ -58,12 +72,18 @@ def friendly(error):
     return "The run failed. The server's log says why."
 
 
+def fingerprint(text):
+    return hashlib.sha256(str(text).encode("utf-8", "replace")).digest()
+
+
 class Runs:
     """Starts runs, one at a time, and keeps track of what the current one is doing."""
 
     def __init__(self, data, client, passcode="", daily=5):
-        self.data, self.client, self.passcode, self.daily = Path(data), client, passcode, daily
-        self.lock = threading.Lock()
+        self.data, self.client, self.daily = Path(data), client, daily
+        self.passcode = passcode and fingerprint(passcode)  # the passcode itself isn't kept
+        self.lock, self.door = threading.Lock(), threading.Lock()
+        self.wrong = []
         self.job = None
         self.data.mkdir(parents=True, exist_ok=True)
 
@@ -78,8 +98,19 @@ class Runs:
         return [t for t in times if t > time.time() - DAY]
 
     def check(self, code):
-        if self.passcode and not hmac.compare_digest(str(code).encode(), self.passcode.encode()):
-            time.sleep(1)  # makes guessing slow
+        """Raises Refused unless the passcode is right. One at a time, so guesses can't race past the limit."""
+        if not self.passcode:
+            return
+        with self.door:
+            now = time.time()
+            self.wrong = [t for t in self.wrong if t > now - WRONG_MINUTES * 60]
+            if len(self.wrong) >= MAX_WRONG:
+                wait = max(1, round((self.wrong[0] + WRONG_MINUTES * 60 - now) / 60))
+                raise Refused(429, f"Too many wrong passcodes. Try again in {wait} minute{'s' if wait != 1 else ''}.")
+            right = hmac.compare_digest(fingerprint(code), self.passcode)
+            if not right:
+                self.wrong.append(now)
+        if not right:
             raise Refused(403, "That passcode isn't right.")
 
     # ----- albums -----
@@ -97,7 +128,9 @@ class Runs:
 
     def start(self, artist, album, mode, code):
         self.check(code)
-        artist, album = (" ".join(str(x).split()) for x in (artist, album))
+        if not all(isinstance(x, str) and x.isprintable() for x in (artist, album)):
+            raise Refused(400, "Type an artist and an album.")
+        artist, album = (" ".join(x.split()) for x in (artist, album))
         name = slug(artist, album)
         if not slug("", artist) or not slug("", album):
             raise Refused(400, "Type an artist and an album.")
@@ -188,6 +221,7 @@ class Runs:
 
 class Handler(SimpleHTTPRequestHandler):
     timeout = 30
+    server_version, sys_version = "RolloutMap", ""
 
     def __init__(self, *args, runs, online, **kwargs):
         self.runs, self.online = runs, online
@@ -212,7 +246,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
-        self.send_header("X-Content-Type-Options", "nosniff")
+        for name, value in HEADERS.items():
+            self.send_header(name, value)
         super().end_headers()
 
     def do_GET(self):
@@ -258,7 +293,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.answer(error.status, {"error": str(error)})
 
     def log_message(self, *args):
-        pass  # the page asks for news every second or two
+        """Nothing about requests is logged, so a passcode can't end up in the logs."""
 
 
 def serve(runs, online, port):
@@ -270,7 +305,10 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--online", action="store_true", help="accept visitors. Needs PASSCODE")
     online = p.parse_args().online
-    passcode = os.environ.get("PASSCODE", "").strip() if online else ""
+    # Taken out of the environment, so nothing started later can read it there.
+    passcode = os.environ.pop("PASSCODE", "").strip()
+    if not online:
+        passcode = ""
     if online and len(passcode) < 12:
         sys.exit("Set PASSCODE to at least 12 characters before going online, or anyone could spend your API key.")
     client = None
