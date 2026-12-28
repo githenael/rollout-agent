@@ -141,14 +141,22 @@ function drawAcross() {
   svg += next < end ? `<text class="month" x="${x(next) - 8}" y="26" text-anchor="end">${MONTHS[first.getUTCMonth()]}</text>`
     : `<text class="month" x="${left - 8}" y="26">${MONTHS[first.getUTCMonth()]}</text>`;
 
-  rows.forEach((row, i) => {
-    if (!i) return;
-    // Each line branches off the one above, at a point that doesn't cut through its labels.
-    const under = rows[i - 1].stops.filter(s => s.under);
-    const clear = from => under.every(s => from < s.x - s.reach - 6 || from > s.x + 14);
-    const spots = [0.5, 0.35, 0.2, 0.08, 0.65, 0.8].map(part => row.tagX + row.tagW * part);
-    const from = spots.find(clear) ?? spots[3];
-    svg += `<path class="line" data-line="${row.line}" d="M${from} ${rows[i - 1].y}V${row.y}"/>`;
+  // Each line branches off the one above, at a point both have reached and that doesn't cut
+  // through labels. With no such point, both start a little earlier, left of the labels.
+  // From the bottom up, so a line that moves is settled before its own branch is placed.
+  for (let i = rows.length - 1; i > 0; i--) {
+    const row = rows[i], above = rows[i - 1], under = above.stops.filter(s => s.under);
+    const clear = from => under.every(s => from < s.x - s.reach - 12 || from > s.x + 14);
+    const low = Math.max(row.tagX, above.tagX) + 10, high = row.tagX + row.tagW - 10;
+    row.from = low > high ? undefined : [0.5, 0.3, 0.15, 0, 0.7, 0.85, 1].map(part => low + (high - low) * part).find(clear);
+    if (row.from === undefined) {
+      row.from = Math.min(high, ...under.map(s => s.x - s.reach - 14));
+      above.tagX = Math.min(above.tagX, row.from - 14);
+      row.tagX = Math.min(row.tagX, row.from - 14);
+    }
+  }
+  rows.slice(1).forEach((row, i) => {
+    svg += `<path class="line branch" data-line="${row.line}" d="M${row.from} ${rows[i].y}V${row.y}"/>`;
   });
   rows.forEach(row => { svg += `<path class="line" data-line="${row.line}" d="M${row.tagX + row.tagW} ${row.y}H${right}"/>`; });
   rows.forEach(row => {

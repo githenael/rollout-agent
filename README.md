@@ -3,6 +3,8 @@
 Give it an artist and an album. It finds the singles that led up to the album
 and returns them with dates. `score.py` checks its answers against yours.
 
+**[See whole rollouts drawn as transit maps](https://rollout-agent-web.vercel.app)**, with the article behind every stop.
+
 ![The agent looks up KAYTRANADA, reads the album's tracklist, runs five web searches, then lists four singles with dates and sources and explains what it left out](docs/demo.gif)
 
 *A real run on KAYTRANADA's 99.9%, played back from its saved log and sped up. `python replay.py` plays it for you, with no key needed.*
@@ -76,6 +78,8 @@ marked wrong: "Get Lucky (Radio Edit - feat. ...)", and "One Night/All Night |
 Generator", which is two songs on one release. The agent and its answers didn't change.
 
 ## See it as a map
+
+**Live at [rollout-agent-web.vercel.app](https://rollout-agent-web.vercel.app).**
 
 ![Popstar's rollout drawn as a transit map: four colored lines branch off as the campaign grows, and all of them end at release day](docs/map.png)
 
