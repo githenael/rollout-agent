@@ -47,7 +47,7 @@ def failed():
     return NS(type="web_fetch_tool_result", tool_use_id="p", content=NS(type="web_fetch_tool_result_error", error_code="url_not_accessible"))
 
 
-def submit(*events, album_date="2024-04-01"):
+def submit(*events, album_date="2024-03-15"):
     return [NS(type="tool_use", id="1", name="submit_timeline",
                input={"album_date": album_date, "events": list(events), "notes": ""})], "tool_use"
 
@@ -94,7 +94,7 @@ def main():
             submit(GOOD),
             ([opened()], "end_turn"),
             submit({**GOOD, "quote": "she announced a world tour today"}),
-            submit(GOOD, {**GOOD, "date": "2024-02-10", "what": "Teaser"}),
+            submit(GOOD, {**GOOD, "date": "2024-02-20", "what": "Teaser"}),
         ])
         answer = t.research(model, "Test Artist", "Test Album", out=tmp)
         assert [e["what"] for e in answer["events"]] == ["Teaser", "Hidden comes out"]
@@ -126,6 +126,30 @@ def main():
                               + [submit({**GOOD, "source_url": "https://t.co/x"}, bad)] * 3)
         answer = t.research(model, "Test Artist", "Test Album", out=tmp)
         assert len(answer["events"]) == 1 and len(answer["dropped"]) == 1
+
+        # An empty stretch gets one more look. New events join the first answer, repeats don't.
+        def run(*moves):
+            m = ScriptedModel([([opened()], "end_turn"), submit(GOOD, album_date="2024-05-01"), *moves])
+            return m, t.research(m, "Test Artist", "Test Album", out=tmp)
+        tour = "Test Artist played Glasgow on April 9, 2024, her first show there."
+        show = {**GOOD, "date": "2024-04-09", "kind": "show", "what": "Glasgow show", "about": "Glasgow", "source_url": PAGE + "/2",
+                "quote": "Test Artist played Glasgow on April 9"}
+        model, answer = run(([opened(PAGE + "/2", tour)], "end_turn"), submit(GOOD, show))
+        assert "nothing from March 2, 2024 to April 30, 2024" in str(model.requests[2]["messages"][-1])
+        assert [e["about"] for e in answer["events"]] == ["Hidden", "Glasgow"] and len(answer["titles"]) == 2
+        assert answer["second_look"] == {"gaps": [["2024-03-02", "2024-04-30"]], "added": 1} and answer["cost"]["steps"] == 4
+        assert all(r["tools"] == model.requests[0]["tools"] for r in model.requests)  # or the cache is lost
+        # Whatever goes wrong the second time, the first answer survives.
+        for moves in ([submit()], [Refused("overloaded")], [([], "max_tokens")], [submit(show)] * 2, [([], "end_turn")] * 10,
+                      [submit(show, GOOD), submit(show, GOOD)]):
+            model, answer = run(*moves)
+            assert [e["about"] for e in answer["events"]] == ["Hidden"] and answer["second_look"]["added"] == 0, moves
+        spans = [{"date": d} for d in ("2024-01", "2024-02-25", "2024-04-01", "2024-04-05")]
+        assert [t.say(g) for g in t.quiet({"events": spans, "album_date": "2024-05-10"})] == [
+            "February 26, 2024 to March 31, 2024", "April 6, 2024 to May 9, 2024"]
+        # The real one behind this: the saved web run has nothing for all of November, and missed Toronto and Chicago.
+        saved = json.loads((t.HERE / "results" / "timeline" / "web" / "fred-again-usb002.json").read_text())
+        assert [t.say(g) for g in t.quiet(saved)] == ["November 1, 2025 to November 30, 2025"]
 
         # Past the budget, the model is told to stop.
         model = ScriptedModel([([opened()] * t.MAX_PAGES, "end_turn"), submit(GOOD)])

@@ -30,6 +30,9 @@ MAX_SEARCHES = 6
 MAX_PAGES = 10
 MAX_REJECTIONS = 2  # after this, entries that still fail are dropped
 MAX_YOUTUBE = 6
+QUIET_DAYS = 21      # an empty stretch this long gets a second look
+MAX_QUIET = 2        # only the longest ones
+MORE_SEARCHES, MORE_PAGES = 2, 3  # for the second look
 PAGE_TOKENS = 5000  # about 3,500 words, so a long page can't use up the budget
 KINDS = ("announcement", "single", "video", "album", "show", "press", "social", "other")
 PRESS = [
@@ -197,6 +200,44 @@ def submit_timeline(pages, album_date, events, notes, artist_name="", album_name
             "titles": {e["source_url"]: pages[e["source_url"]].split("\n")[0].strip() for e in kept}}
 
 
+# ---------- the second look ----------
+
+def quiet(answer):
+    """The longest empty stretches between the first event and release day, as (first day, last day)."""
+    out = parse(answer["album_date"])[0]
+    spans = sorted(parse(e["date"]) for e in answer["events"])
+    empty, last = [], spans[0][1]
+    for start, end in [*spans[1:], (out, out)]:
+        if (start - last).days >= QUIET_DAYS:
+            empty.append((last + dt.timedelta(days=1), start - dt.timedelta(days=1)))
+        last = max(last, end)
+    return sorted(sorted(empty, key=lambda g: g[0] - g[1])[:MAX_QUIET])
+
+
+def say(gap):
+    return " to ".join(f"{d:%B} {d.day}, {d.year}" for d in gap)
+
+
+def second_look(gaps, budget):
+    """Asks for a search of the empty stretches. Code finds them, so the model can't overlook one."""
+    return (f"Accepted and saved. But it has nothing from {', or from '.join(say(g) for g in gaps)}. That may be right, or something was "
+            f"missed. Look again at only those dates: {budget} Name the month in the search, and look for songs, videos, "
+            "shows, tour news and posts. Then call submit_timeline with only the new events, and the same album_date. "
+            "If nothing happened, send an empty list. Don't stretch to fill a gap.")
+
+
+def add(answer, more):
+    """Joins what the second look found to the first answer, leaving out repeats."""
+    def same(a, b):
+        (a1, a2), (b1, b2) = parse(a["date"]), parse(b["date"])
+        return plain(a["about"]) == plain(b["about"]) and a["kind"] == b["kind"] and (b1 - a2).days <= 3 and (a1 - b2).days <= 3
+    new = [e for e in more["events"] if not any(same(e, old) for old in answer["events"])]
+    answer["events"] = sorted(answer["events"] + new, key=lambda e: e["date"])
+    answer["titles"].update({e["source_url"]: more["titles"][e["source_url"]] for e in new})
+    answer["dropped"] += more["dropped"]
+    return len(new)
+
+
 # ---------- the loop ----------
 
 def opened(block):
@@ -237,15 +278,34 @@ def create(client, mode, blocked, messages, watch=None, youtube=None):
 def run(client, artist, album, log, mode="web", watch=None, youtube=None):
     pages, asked, blocked = {}, {}, set()
     searches = opens = tokens = cached = rejected = looks = 0
+    answer, max_searches, max_pages = None, MAX_SEARCHES, MAX_PAGES
+
+    def finish(added=None):
+        answer["cost"] = {"steps": step, "searches": searches, "pages": opens, "tokens": tokens, "cached": cached}
+        if added is not None:
+            answer["second_look"]["added"] = added
+        if any(yt.LINK.fullmatch(e["source_url"]) for e in answer["events"]):
+            answer["youtube_checked"] = dt.date.today().isoformat()
+        log({"step": step, "answer": answer})
+        return answer
+
     messages = [{"role": "user", "content": f"Research the rollout of the album {album!r} by {artist!r}."}]
     for step in range(1, MAX_STEPS + 1):
-        response = create(client, mode, blocked, messages, watch, youtube)
+        try:
+            response = create(client, mode, blocked, messages, watch, youtube)
+        except Exception as error:
+            if not answer:
+                raise
+            log({"step": step, "second_look_failed": f"{type(error).__name__}: {error}"})
+            return finish()  # stopping or failing now doesn't lose the first answer
         reused = getattr(response.usage, "cache_read_input_tokens", 0) or 0
         read = response.usage.input_tokens + reused + (getattr(response.usage, "cache_creation_input_tokens", 0) or 0)
         tokens += read + response.usage.output_tokens
         cached += reused
         log({"step": step, "stop_reason": response.stop_reason, "tokens_in": read, "cached": reused,
              "tokens_out": response.usage.output_tokens, "content": [short(readable(b)) for b in response.content]})
+        if answer and response.stop_reason not in ("tool_use", "end_turn", "pause_turn"):
+            return finish()
         if response.stop_reason == "max_tokens":
             raise RuntimeError("Reply was cut off. Raise max_tokens.")
         if response.stop_reason not in ("tool_use", "end_turn", "pause_turn"):
@@ -283,23 +343,35 @@ def run(client, artist, album, log, mode="web", watch=None, youtube=None):
             try:
                 if call.name != "submit_timeline":
                     raise ValueError(f"Unknown tool: {call.name}")
+                if answer:
+                    if not call.input["events"]:
+                        return finish(0)
+                    more = submit_timeline(pages, **{**call.input, "album_date": answer["album_date"]}, last_try=rejected >= 1)
+                    return finish(add(answer, more))
                 answer = submit_timeline(pages, **call.input, last_try=rejected >= MAX_REJECTIONS)
-                answer.update(artist=answer["artist"] or artist, album=answer["album"] or album, asked=album, blocked_sites=sorted(blocked), cost={
-                    "steps": step, "searches": searches, "pages": opens, "tokens": tokens, "cached": cached})
-                if any(yt.LINK.fullmatch(e["source_url"]) for e in answer["events"]):
-                    answer["youtube_checked"] = dt.date.today().isoformat()
-                log({"step": step, "answer": answer})
-                return answer
+                answer.update(artist=answer["artist"] or artist, album=answer["album"] or album, asked=album, blocked_sites=sorted(blocked))
+                gaps = quiet(answer)
+                if not gaps:
+                    return finish()
+                rejected, max_searches, max_pages = 0, searches + MORE_SEARCHES, opens + MORE_PAGES
+                answer["second_look"] = {"gaps": [[d.isoformat() for d in g] for g in gaps], "added": 0}
+                log({"step": step, "answer": answer, "looking_again": "; ".join(say(g) for g in gaps)})
+                results.append({"type": "tool_result", "tool_use_id": call.id, "content": second_look(
+                    gaps, f"up to {MORE_SEARCHES} searches and {MORE_PAGES} pages.")})
             except (ValueError, KeyError, TypeError, AttributeError) as error:  # the model can fix it
+                if answer and rejected:
+                    return finish()  # nothing in the second look held up
                 rejected += 1
                 log({"step": step, "rejected": str(error)})
                 results.append({"type": "tool_result", "tool_use_id": call.id, "is_error": True,
                                 "content": f"{type(error).__name__}: {error}"})
-        if searches >= MAX_SEARCHES or opens >= MAX_PAGES:
+        if searches >= max_searches or opens >= max_pages:
             results.append({"type": "text", "text": "Search budget used. Don't search or open more pages. Submit what you can prove."})
         elif not results:
             results.append({"type": "text", "text": "Finish by calling submit_timeline."})
         messages.append({"role": "user", "content": results})
+    if answer:
+        return finish()
     raise RuntimeError(f"No answer after {MAX_STEPS} steps")
 
 
@@ -419,6 +491,8 @@ def research(client, artist, album, mode="web", out=None):
         print(f"  {'':10}  {'':12}  \"{e['quote'][:90]}\"  {e['source_url']}")
     if answer["dropped"]:
         print(f"  dropped {len(answer['dropped'])} that couldn't be proved")
+    if again := answer.get("second_look"):
+        print(f"  looked again at {' and '.join(' to '.join(g) for g in again['gaps'])}: {again['added']} more")
     print(f"  cost: {answer['cost']}")
     return answer
 

@@ -201,6 +201,8 @@ class Runs:
                     f.flush()
                     if "rejected" in event:
                         note("fix", "Some entries didn't match their page, so they went back to be fixed")
+                    if "looking_again" in event:
+                        note("again", f"Looking again at {event['looking_again']}, which came up empty")
                     if "youtube" in event:
                         note("videos", event["youtube"])
                     if "youtube_error" in event:

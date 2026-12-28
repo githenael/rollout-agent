@@ -164,6 +164,10 @@ the song, city or show it's about, and nothing is dated after the album. Anythin
 entries that still fail are dropped. If the page doesn't show the date, the entry is marked
 "check the date".
 
+**A second look at gaps.** Once a timeline is accepted, code finds the longest stretches of three weeks or
+more with nothing in them, two at most, and sends the agent back to search only those dates. New events
+pass the same checks. An empty answer is fine, and if anything goes wrong the first timeline is kept.
+
 **What it doesn't check:** that the quote means what the entry says. Read the quote.
 
 `timeline_truth.csv` is the answer key: 41 events across three rollouts, written before
@@ -194,7 +198,9 @@ keep the first 90 characters of each quote.
   week for ten weeks, is where it falls short. Neither mode found Toronto or Chicago in November.
 - **Together they found 36 of 41.** Each caught things the other missed.
 
-**These scores are from before quotes had to name the event.** That rule hasn't been scored yet.
+**These scores are from before quotes had to name the event, and before the second look at gaps.**
+Neither has been scored yet. The second look was built after seeing the missing November on USB002, so a
+better score there won't prove much. An album it hasn't seen would be a fairer test.
 
 **The key and scorer were fixed after the run.** The first scores were 30 (web) and 33 (press).
 The key had USB002's announcement on September 30, the date of an article. It was September 25.
