@@ -1,0 +1,314 @@
+// Draws a rollout as a transit map: one line per part of the campaign, stops at their real dates.
+'use strict';
+
+const LINES = { news: 'Announcements', music: 'Songs and videos', live: 'Shows', press: 'Press and posts' };
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAY = 86400000;
+const NARROW = matchMedia('(max-width: 47.99rem)');
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const time = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) || 1);
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+let album, stops, chosen, article;
+
+function longDate(d) {
+  const month = MONTHS[+d.slice(5, 7) - 1];
+  return d.length === 7 ? `Some time in ${month} ${d.slice(0, 4)}` : `${month} ${+d.slice(8)}, ${d.slice(0, 4)}`;
+}
+const shortDate = d => d.length === 7 ? `in ${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)}` : `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8)}`;
+
+// A stop with only a month sits in the middle of the part of it that came before release.
+function place(stop) {
+  if (stop.line === 'album') return time(album.date);
+  if (stop.date.length === 10) return time(stop.date);
+  const first = time(stop.date);
+  const next = Date.UTC(+stop.date.slice(0, 4), +stop.date.slice(5, 7), 1);
+  return (first + Math.min(next, time(album.date))) / 2;
+}
+
+function open(id) {
+  album = window.ROLLOUTS.find(a => a.id === id) || window.ROLLOUTS[0];
+  stops = album.stops.map(s => ({ ...s, at: place(s) }))
+    .sort((a, b) => (a.line === 'album') - (b.line === 'album') || a.at - b.at)
+    .map((s, i) => ({ ...s, i }));
+  article = null;
+  chosen = NARROW.matches ? -1 : 0;
+  document.title = `${album.album} by ${album.artist}: Rollout Map`;
+  $('tabs').innerHTML = window.ROLLOUTS.map(a =>
+    `<a href="#${a.id}"${a === album ? ' aria-current="page"' : ''}>${esc(a.album)}</a>`).join('');
+  $('title').textContent = album.album;
+  $('lede').textContent = summary();
+  const missed = stops.filter(s => s.missed).length;
+  const vague = stops.some(s => s.date.length === 7 && s.line !== 'album');
+  $('key').innerHTML = [
+    vague && '<b>Dashed stops:</b> the articles give the month but not the day.',
+    missed && `<b>Gray stops:</b> the agent missed these. They come from the answer key it was scored against.`,
+  ].filter(Boolean).join(' ');
+  draw();
+  coverage();
+}
+
+function summary() {
+  const out = time(album.date);
+  const ago = t => { const d = Math.round((out - t) / DAY); return d < 21 ? plural(d, 'day') : plural(Math.round(d / 7), 'week'); };
+  const song = stops.find(s => s.kind === 'single' && !s.missed);
+  const news = stops.find(s => s.kind === 'announcement' && /announced$/.test(s.name));
+  let text = `${album.artist} released it on ${longDate(album.date)}.`;
+  if (song && news) {
+    text += song.at < news.at
+      ? ` The first song came out ${ago(song.at)} earlier, before the album was even announced. The announcement came ${ago(news.at)} ahead.`
+      : ` It was announced ${ago(news.at)} earlier, and the first song came out ${ago(song.at)} ahead.`;
+  }
+  return text;
+}
+
+// ---------- the map ----------
+
+const draw = () => { NARROW.matches ? drawDown() : drawAcross(); showStop(); };
+
+const pen = document.createElement('canvas').getContext('2d');
+function width(text, size = 15.5, weight = 800) {
+  pen.font = `${weight} ${size}px Overpass, sans-serif`;
+  return pen.measureText(text).width;
+}
+
+// Keep stops on a line at least `gap` apart, moving each group as little as possible.
+function spread(points, gap, max) {
+  const blocks = [];
+  points.forEach((x, i) => {
+    const free = Math.min(x, max - gap * (points.length - 1 - i)) - i * gap;
+    blocks.push({ sum: free, n: 1 });
+    while (blocks.length > 1 && blocks.at(-2).sum / blocks.at(-2).n > blocks.at(-1).sum / blocks.at(-1).n) {
+      const last = blocks.pop();
+      blocks.at(-1).sum += last.sum;
+      blocks.at(-1).n += last.n;
+    }
+  });
+  let i = 0;
+  return blocks.flatMap(b => Array.from({ length: b.n }, () => b.sum / b.n + gap * i++));
+}
+
+function drawAcross() {
+  const W = Math.max($('map').clientWidth, 720), GAP = 25, SLOPE = Math.SQRT1_2;
+  const left = 184, right = W - Math.max(width(album.album, 21, 900), 90) - 62;
+  const start = Math.min(...stops.map(s => s.at)), end = time(album.date);
+  const x = t => left + (t - start) / (end - start) * (right - left);
+
+  const rows = Object.keys(LINES).map(line => ({ line, stops: stops.filter(s => s.line === line) }))
+    .filter(r => r.stops.length).sort((a, b) => a.stops[0].at - b.stops[0].at);
+  for (const row of rows) {
+    const before = row.stops.filter(s => s.at < end), onDay = row.stops.filter(s => s.at >= end);
+    const spots = spread(before.map(s => x(s.at)), GAP, right - 40);
+    before.forEach((s, i) => { s.x = spots[i]; });
+    onDay.forEach(s => { s.x = right; });
+    row.up = 0; row.down = 0;
+    for (const s of row.stops) {
+      const reach = width(s.name) * SLOPE + 16;
+      s.reach = reach + (s.x === right ? 15 : 0);
+      s.under = s.x + reach > right - 16;       // would run into release day, so hang it below instead
+      if (s.under) row.down = Math.max(row.down, reach + 12); else row.up = Math.max(row.up, reach + 12);
+    }
+    row.tagW = width(LINES[row.line], 15) + 22;
+    row.tagX = row.stops[0].x - 26 - row.tagW;
+  }
+
+  // Rows sit as close as they can. Labels all run at 45 degrees, so two of them meet
+  // only when they're on nearly the same diagonal and overlap in height.
+  const meet = (u, v, d) => Math.abs(v.x - u.x + d - 19) < GAP && u.reach + v.reach + 14 > d;
+  let y = 44;
+  rows.forEach((row, i) => {
+    const above = rows[i - 1];
+    if (!above) y += Math.max(row.up, 24);
+    else {
+      let d = Math.max(above.down, row.up, 40) + 24;
+      const under = above.stops.filter(s => s.under), over = row.stops.filter(s => !s.under);
+      while (under.some(u => over.some(v => meet(u, v, d)))) d += 2;
+      y += d;
+    }
+    row.y = y;
+  });
+  const bottom = y + Math.max(rows.at(-1).down, 30) + 16, H = bottom + 8;
+
+  let svg = '';
+  for (let d = new Date(start); ;) {
+    d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
+    if (+d >= end) break;
+    svg += `<line class="month-line" x1="${x(+d)}" x2="${x(+d)}" y1="0" y2="${H}"/><text class="month" x="${x(+d) + 8}" y="26">${MONTHS[d.getUTCMonth()]}</text>`;
+  }
+  const first = new Date(start), next = Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 1);
+  svg += next < end ? `<text class="month" x="${x(next) - 8}" y="26" text-anchor="end">${MONTHS[first.getUTCMonth()]}</text>`
+    : `<text class="month" x="${left - 8}" y="26">${MONTHS[first.getUTCMonth()]}</text>`;
+
+  rows.forEach((row, i) => {
+    if (!i) return;
+    // Each line branches off the one above, at a point that doesn't cut through its labels.
+    const under = rows[i - 1].stops.filter(s => s.under);
+    const clear = from => under.every(s => from < s.x - s.reach - 6 || from > s.x + 14);
+    const spots = [0.5, 0.35, 0.2, 0.08, 0.65, 0.8].map(part => row.tagX + row.tagW * part);
+    const from = spots.find(clear) ?? spots[3];
+    svg += `<path class="line" data-line="${row.line}" d="M${from} ${rows[i - 1].y}V${row.y}"/>`;
+  });
+  rows.forEach(row => { svg += `<path class="line" data-line="${row.line}" d="M${row.tagX + row.tagW} ${row.y}H${right}"/>`; });
+  rows.forEach(row => {
+    svg += `<g class="name-tag" data-line="${row.line}"><rect x="${row.tagX}" y="${row.y - 15}" width="${row.tagW}" height="30" rx="3"/><text x="${row.tagX + 11}" y="${row.y + 6}">${LINES[row.line]}</text></g>`;
+  });
+
+  const last = stops.find(s => s.line === 'album') || { i: -1, name: album.album };
+  const top = rows[0].y - 24, tall = rows.at(-1).y - rows[0].y + 48;
+  svg += `<g class="dot" data-i="${last.i}" role="button" tabindex="0" aria-label="${esc(album.album)}, release day, ${longDate(album.date)}">
+    <rect class="end" x="${right - 20}" y="${top}" width="40" height="${tall}" rx="20"/>
+    <text class="end-name" x="${right + 34}" y="${top + tall / 2 - 2}">${esc(album.album)}</text>
+    <text class="end-date" x="${right + 34}" y="${top + tall / 2 + 20}">${shortDate(album.date)}</text></g>`;
+
+  for (const row of rows) {
+    // Stops a few days apart at this scale share one interchange.
+    let group = [];
+    const close = () => {
+      if (group.length > 1) {
+        const [a, b] = [group[0].x, group.at(-1).x];
+        svg += `<path class="pill" d="M${a} ${row.y}H${b}"/><path class="pill-in" d="M${a} ${row.y}H${b}"/>`;
+      }
+      group = [];
+    };
+    row.stops.forEach(s => {
+      if (group.length && s.x - group.at(-1).x > GAP + 0.5) close();
+      if (s.missed) { close(); return; }
+      group.push(s);
+    });
+    close();
+    for (const s of row.stops) {
+      const w = width(s.name), away = s.x === right ? 30 : 15;
+      const [tx, ty] = s.under ? [s.x - away, row.y + away + 6] : [s.x + 4, row.y - 17];
+      const names = ['dot', s.missed && 'missed', s.date.length === 7 && 'vague'].filter(Boolean).join(' ');
+      svg += `<g class="${names}" data-i="${s.i}" role="button" tabindex="0" aria-label="${esc(s.name)}, ${longDate(s.date)}${s.missed ? ', missed by the agent' : ''}">
+        <circle class="hit" cx="${s.x}" cy="${row.y}" r="13"/><circle class="gap" cx="${s.x}" cy="${row.y}" r="10.5"/><circle class="ring" cx="${s.x}" cy="${row.y}" r="8.5"/>
+        <g transform="translate(${tx} ${ty}) rotate(-45)"><rect class="flag" x="${s.under ? -w - 6 : -6}" y="-15" width="${w + 12}" height="21" rx="2"/>
+        <text${s.under ? ' text-anchor="end"' : ''}>${esc(s.name)}</text></g></g>`;
+    }
+  }
+  $('map').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Map of ${stops.length} stops">${svg}</svg>`;
+}
+
+// On a phone, time runs down the page and each stop opens in place.
+function drawDown() {
+  const lines = Object.keys(LINES).filter(l => stops.some(s => s.line === l))
+    .sort((a, b) => stops.find(s => s.line === a).at - stops.find(s => s.line === b).at);
+  let html = '', month = '';
+  stops.forEach((s, i) => {
+    const d = new Date(s.at), now = MONTHS[d.getUTCMonth()];
+    const wait = i ? Math.min(46, (s.at - stops[i - 1].at) / DAY * 1.6) : 0;
+    if (now !== month && s.line !== 'album') html += `<li class="m" style="margin:${wait}px 0 0;padding-left:6.4rem">${month = now}</li>`;
+    else if (wait > 6) html += `<li aria-hidden="true" style="height:${wait}px"></li>`;
+    html += `<li class="${s.missed ? 'missed' : ''} ${s.line === 'album' ? 'last' : ''}" data-row="${i}"><button class="s" data-i="${i}" aria-expanded="${i === chosen}"><b>${esc(s.line === 'album' ? album.album + ' out' : s.name)}</b><em>${shortDate(s.line === 'album' ? album.date : s.date)}</em></button>${i === chosen ? `<div class="more"><p>${esc(s.what)}</p>${proof(s)}</div>` : ''}</li>`;
+  });
+  $('map').innerHTML = `<div class="legend">${lines.map(l => `<span data-line="${l}">${LINES[l]}</span>`).join('')}</div><ol class="ride">${html}<svg aria-hidden="true"></svg></ol>`;
+  trackDown(lines);
+}
+
+function trackDown(lines) {
+  const ride = document.querySelector('.ride');
+  if (!ride) return;
+  const box = ride.getBoundingClientRect(), col = l => 22 + lines.indexOf(l) * 19;
+  const at = {};
+  ride.querySelectorAll('.s').forEach(b => { const r = b.getBoundingClientRect(); at[b.dataset.i] = r.top + Math.min(r.height / 2, 19) - box.top; });
+  const endY = at[stops.length - 1];
+  let svg = '';
+  lines.forEach((l, i) => {
+    const first = at[stops.find(s => s.line === l).i], c = col(l);
+    svg += i ? `<path class="line" data-line="${l}" d="M${col(lines[i - 1])} ${first - 32}L${c} ${first - 13}V${endY}"/>`
+      : `<path class="line" data-line="${l}" d="M${c} ${first}V${endY}"/>`;
+  });
+  for (const s of stops) {
+    if (s.line === 'album') svg += `<rect class="end" x="${col(lines[0]) - 13}" y="${endY - 13}" width="${(lines.length - 1) * 19 + 26}" height="26" rx="13"/>`;
+    else svg += `<g class="dot ${s.missed ? 'missed' : ''} ${s.date.length === 7 ? 'vague' : ''}"${s.i === chosen ? ' aria-pressed="true"' : ''}><circle class="gap" cx="${col(s.line)}" cy="${at[s.i]}" r="9.6"/><circle class="ring" cx="${col(s.line)}" cy="${at[s.i]}" r="7.5"/></g>`;
+  }
+  ride.querySelector('svg').innerHTML = svg;
+}
+
+// ---------- the chosen stop and the articles ----------
+
+function proof(s) {
+  return `<div class="proof"><ul>${s.sources.map(src => {
+    const a = album.articles[src.url];
+    const quote = src.quote ? `<blockquote><mark>${esc(src.quote.replace(/^["“]+|["”]+$/g, ''))}</mark></blockquote>` : '';
+    const link = `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(a.headline || `Read it on ${a.outlet}`)}</a>`;
+    return `<li><p class="outlet">${esc(a.outlet)}</p>${quote}<p>${link}</p></li>`;
+  }).join('')}</ul>${s.missed ? '<p class="warn">The agent didn’t find this one.</p>'
+    : s.sources.some(x => x.dated) ? '' : '<p class="warn">The page doesn’t show this date, so check it.</p>'}</div>`;
+}
+
+function showStop() {
+  const s = stops[chosen];
+  document.querySelectorAll('.map g.dot[data-i]').forEach(d => d.setAttribute('aria-pressed', +d.dataset.i === chosen));
+  if (!s) { $('stop').innerHTML = ''; return; }
+  const date = s.line === 'album' ? album.date : s.date;
+  $('stop').innerHTML = `<div class="stop-what${s.missed ? ' missed' : ''}" data-line="${s.line}"><p class="stop-date">${longDate(date)}</p>
+    <h2>${esc(s.name)}</h2>${s.what === s.name ? '' : `<p class="story">${esc(s.what)}</p>`}
+    <div class="steps"><button data-step="-1"${chosen ? '' : ' disabled'}>Previous stop</button><button data-step="1"${chosen < stops.length - 1 ? '' : ' disabled'}>Next stop</button></div></div>${proof(s)}`;
+}
+
+function coverage() {
+  const used = Object.entries(album.articles)
+    .map(([url, a]) => ({ url, ...a, stops: stops.filter(s => !s.missed && s.sources.some(x => x.url === url)) }))
+    .filter(a => a.stops.length).sort((a, b) => b.stops.length - a.stops.length || !!b.headline - !!a.headline);
+  $('coverage-title').textContent = `The ${plural(used.length, 'article')} behind this map`;
+  $('clips').innerHTML = used.map(a => {
+    const n = a.stops.length, size = n >= 6 ? 'big' : n >= 3 ? 'mid' : '';
+    const link = `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.headline || a.outlet)}</a>`;
+    return `<article class="clip ${size}">${a.headline ? `<p class="outlet">${esc(a.outlet)}</p>` : ''}<h3>${link}</h3>
+      <button class="on-map" data-article="${esc(a.url)}" aria-pressed="false">${a.stops.map(s => `<i data-line="${s.line}"></i>`).join('')}<span>Backs ${plural(n, 'stop')}. Show on the map</span></button></article>`;
+  }).join('');
+}
+
+function pick(url) {
+  article = article === url ? null : url;
+  const on = s => s.sources.some(x => x.url === article);
+  $('map').classList.toggle('picking', !!article);
+  document.querySelectorAll('.map g.dot[data-i]').forEach(d => d.classList.toggle('on', !!article && +d.dataset.i >= 0 && on(stops[d.dataset.i])));
+  document.querySelectorAll('.ride [data-row]').forEach(r => r.classList.toggle('dim', !!article && !on(stops[r.dataset.row])));
+  document.querySelectorAll('.on-map').forEach(b => {
+    const mine = b.dataset.article === article;
+    b.setAttribute('aria-pressed', mine);
+    b.closest('.clip').classList.toggle('on', mine);
+    b.lastElementChild.textContent = b.lastElementChild.textContent.replace(/(Show|Shown) on the map.*/, mine ? 'Shown on the map' : 'Show on the map');
+  });
+  if (article) $('map').scrollIntoView({ block: 'start', behavior: calm() });
+}
+
+function choose(i) {
+  if (article) pick(article);
+  if (NARROW.matches) {
+    const y = document.querySelector(`.s[data-i="${i}"]`).getBoundingClientRect().top;
+    chosen = chosen === i ? -1 : i;
+    drawDown();
+    const now = document.querySelector(`.s[data-i="${i}"]`);
+    scrollBy(0, now.getBoundingClientRect().top - y);    // keep the tapped stop where it was
+    now.focus({ preventScroll: true });
+  } else {
+    chosen = i;
+    showStop();
+    $('stop').scrollIntoView({ block: 'nearest', behavior: calm() });
+  }
+}
+
+document.addEventListener('click', e => {
+  const stop = e.target.closest('[data-i]'), step = e.target.closest('[data-step]'), clip = e.target.closest('[data-article]');
+  if (stop && +stop.dataset.i >= 0) choose(+stop.dataset.i);
+  else if (step) { choose(chosen + +step.dataset.step); document.querySelector(`[data-step="${step.dataset.step}"]:not(:disabled)`)?.focus(); }
+  else if (clip) pick(clip.dataset.article);
+});
+document.addEventListener('keydown', e => {
+  const dot = e.target.closest?.('g.dot[data-i]');
+  if (dot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(+dot.dataset.i); }
+});
+let wide = innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth === wide) return;       // phones resize when the address bar hides
+  wide = innerWidth;
+  if (!NARROW.matches && chosen < 0) chosen = 0;
+  draw();
+});
+addEventListener('hashchange', () => { open(location.hash.slice(1)); scrollTo(0, 0); });
+document.fonts.load('800 16px Overpass').finally(() => open(location.hash.slice(1)));

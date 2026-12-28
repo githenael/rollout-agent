@@ -173,7 +173,8 @@ def submit_timeline(pages, album_date, events, notes, last_try=False):
     if wrong and not (last_try and kept):
         raise ValueError("Fix these and submit the whole timeline again:\n" + "\n".join(wrong))
     kept.sort(key=lambda e: e["date"])
-    return {"album_date": album_date, "events": kept, "dropped": wrong, "notes": notes}
+    return {"album_date": album_date, "events": kept, "dropped": wrong, "notes": notes,
+            "titles": {e["source_url"]: pages[e["source_url"]].split("\n")[0].strip() for e in kept}}
 
 
 # ---------- the loop ----------

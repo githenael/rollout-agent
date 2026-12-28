@@ -1,0 +1,28 @@
+{
+  "note": "Short names for the map, written by hand, for timelines saved before the agent named each event itself. One per event, in order. A line before the colon overrides which line it's drawn on. Headlines were looked up by hand too; articles missing here show only the outlet.",
+  "stops": {
+    "press/fred-again-usb002": ["USB002 announced", "Glasgow", "Brussels", "Dublin", "Finishing a song on Twitch", "HARDSTYLE 2", "you're a star", "OGdub", "the floor", "Lyon livestream", "Facilita", "Ambery", "Lyon", "Talk of the Town", "Vancouver", "I Luv U", "Mexico City", "Rare interview", "USB002 out", "solo", "San Francisco"],
+    "web/fred-again-usb002": ["USB002 announced", "you're a star", "Glasgow", "OGdub", "Brussels", "the floor", "Madrid", "Facilita", "Lyon", "Paris", "HARDSTYLE 2", "Bay Bridge teaser", "solo", "San Francisco", "I Luv U", "Mexico City"],
+    "press/kaytranada-ain-t-no-damn-way": ["Tour with Justice", "news:Tickets on sale", "Album announced", "Who it's for", "All about the beats", "news:Cover art surfaces", "Space Invader", "RCA press release", "Album out"],
+    "web/kaytranada-ain-t-no-damn-way": ["Tour with Justice", "Los Angeles added", "Second LA night", "HARD Summer preview", "Album announced", "Who it's for", "RCA press release", "Space Invader", "Album out"],
+    "press/tinashe-popstar": ["iHeartRadio Awards", "Coachella preview", "Too Easy", "Too Easy video", "Smashing a BMW", "Album announced", "Crash Out", "Crash Out video", "Melatonin", "Melatonin video", "Rolling Stone interview", "Call Her Daddy", "Pillow Fight", "I'd Rather Be Alone", "Pillow Fight video", "Opening for Harry Styles", "Tracklist in magazines", "Stereogum cover", "Popstar out"],
+    "web/tinashe-popstar": ["iHeartRadio Awards", "Coachella preview", "Preview with the Dare", "AMAs red carpet", "Too Easy cover art", "Too Easy", "Too Easy video", "music:Extended mix", "Smashing a BMW", "Album announced", "Crash Out", "Crash Out video", "Three nights on tour", "Outside Lands", "Melatonin", "Melatonin video", "Pillow Fight", "I'd Rather Be Alone", "Pillow Fight video", "Tracklist in magazines", "Stereogum cover", "Call Her Daddy", "Popstar out"]
+  },
+  "headlines": {
+    "https://uproxx.com/indie/fred-again-usb-002/": "Fred Again.. Will Add To His Ever-Evolving ‘USB’ Album With A Batch Of Ten New Songs",
+    "https://uproxx.com/indie/fred-again-ogdub-danny-brown-beam-parisi/": "Fred Again.. Continues His New ‘USB’ Rollout By Teaming With Danny Brown, Beam, And Parisi On ‘OGdub’",
+    "https://www.thelineofbestfit.com/news/fred-again-releases-collaborative-tracks-with-caribou-and-floating-points": "Fred again.. releases collaborative tracks with Caribou and Floating Points",
+    "https://riffmagazine.com/reviews/fred-again-20251205/": "Fred Again.. brings his USB002 tour to the Cow Palace",
+    "https://ca.billboard.com/music/music-news/kaytranada-ain-t-no-damn-way": "Kaytranada Announces New Album ‘Ain’t No Damn Way!’, Dropping Friday",
+    "https://www.sonymusic.ca/press_release/kaytranada-releases-new-album-aint-no-damn-way-via-rca-records": "Kaytranada releases new album Ain’t No Damn Way! via RCA Records",
+    "https://www.grimygoods.com/2025/07/29/kaytranada-and-justice-announce-los-angeles-tour-date-at-kia-forum-snag-the-presale-code/": "Kaytranada and Justice Announce Los Angeles Tour Date at Kia Forum – Snag the Presale Code",
+    "https://www.complex.com/music/a/jaelaniturnerwilliams/tinashe-crash-out-single-popstar-album-bmw-sledgehammer": "Tinashe Beats BMW with Sledgehammer to Promote New Single “Crash Out”",
+    "https://www.thefader.com/2026/07/16/tinashe-album-announcement-popstar-release-date-album-art-details": "Tinashe’s new album ‘Popstar:’ Release date, album art, and details",
+    "https://www.clashmusic.com/news/tinashe-unveils-double-single-pillow-fight-id-rather-be-alone/": "Tinashe Unveils Double Single ‘Pillow Fight’ & ‘I’d Rather Be Alone’",
+    "https://www.clashmusic.com/news/tinashe-unveils-new-album-popstar/": "Tinashe Unveils New Album ‘Popstar’",
+    "https://stereogum.com/2511642/tinashe-is-her-own-kind-of-popstar/interviews/cover-story": "Tinashe Is Her Own Kind Of Popstar",
+    "https://thatgrapejuice.net/2026/08/new-video-tinashe-melatonin/": "New Video: Tinashe – ‘Melatonin’",
+    "https://en.wikipedia.org/wiki/Too_Easy_(Tinashe_song)": "Too Easy (Tinashe song)",
+    "https://en.wikipedia.org/wiki/Popstar_(Tinashe_album)": "Popstar (Tinashe album)"
+  }
+}

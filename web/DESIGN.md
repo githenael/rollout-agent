@@ -1,0 +1,26 @@
+# Rollout Map: how it looks
+
+A transit map for album rollouts, in the same family as
+[Drake Number](https://github.com/githenael/drake-number) and
+[Camelot](https://github.com/githenael/camelot-dj-engine). Flat, solid and readable.
+
+## The idea
+- **A line is a part of the campaign:** announcements, songs and videos, shows, press and posts.
+- **Lines branch off as the campaign grows.** They're ordered by when each one started.
+- **Every line ends at release day,** one big interchange.
+- **The map is a real time axis.** Stops too close to tell apart share an interchange and sit a
+  few pixels off, so the exact date is always written out when you pick one.
+- **Quotes are highlighted like marked-up clippings,** since they're the proof.
+
+## Rules
+- Color means a line. The exceptions are the red sign on top, and amber for whatever is picked.
+- Dashed stop: only the month is known. Gray stop: the agent missed it. Never hide either.
+- White panels on a tinted ground, square-ish corners, thick strokes. No shadows, gradients or
+  see-through layers.
+- One typeface, Overpass, served from this folder.
+- No album covers or photos. They belong to other people.
+- Article cards are sized by how many stops they back.
+
+## On a phone
+The map turns to run down the page, and a stop opens in place. Gaps between stops still follow
+time, but are capped so there's less to scroll.
