@@ -135,9 +135,9 @@
     try {
       status = await call('status');
       await albums();
-    } catch { return; }
-    window.CAN_RUN = status.can_run || window.ROLLOUTS.some(a => a.checked === false);
-    await document.fonts.ready;
-    if (window.CAN_RUN) go();
+      window.CAN_RUN = status.can_run || window.ROLLOUTS.some(a => a.checked === false);
+    } catch { window.CAN_RUN = false; }
+    await document.fonts.load('800 16px Overpass').catch(() => {});
+    if (window.CAN_RUN || !document.getElementById('title').textContent) go();
   })();
 })();

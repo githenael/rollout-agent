@@ -346,7 +346,9 @@ addEventListener('resize', () => {
 });
 const go = () => {
   const id = decodeURIComponent(location.hash.slice(1));
-  if (id === 'new' && window.CAN_RUN) window.showRun(); else open(id);
+  if (id === 'new' && window.CAN_RUN) window.showRun();
+  // Until the server answers, an address it might know shouldn't flash up as some other album.
+  else if (window.CAN_RUN !== undefined || !id || window.ROLLOUTS.some(a => a.id === id)) open(id);
 };
 addEventListener('hashchange', () => { go(); scrollTo(0, 0); });
 document.fonts.load('800 16px Overpass').finally(go);

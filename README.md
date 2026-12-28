@@ -122,7 +122,8 @@ Anyone can look at finished maps and follow a run in progress. Only one run goes
 each stops after 20 minutes, and an album that's already mapped opens for free. New maps say
 "not checked", because only the first three were scored against an answer key.
 
-`railway.json` has what Railway needs. Also set a monthly spending limit in the Anthropic
+`railway.json` has what Railway needs. The live site is on Vercel, and `web/vercel.json` passes its
+`/api` requests to the Railway server. If you deploy your own, put your server's address there. Also set a monthly spending limit in the Anthropic
 Console, so a leaked passcode can't cost more than that.
 
 ## Timeline: the whole campaign, not just the singles
