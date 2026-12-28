@@ -124,6 +124,7 @@ h1 { font-size: clamp(2.6rem, 6.5vw, 5rem); font-weight: 900; letter-spacing: -0
 
 .foot { max-width: 76rem; margin: 0 auto; padding: 0 1.5rem 3rem; color: var(--ink-soft); font-size: 0.95rem; }
 .foot p { max-width: 44rem; }
+.foot p + p { margin-top: 0.7rem; }
 
 /* ----- narrow screens: the map turns to run down the page ----- */
 .ride { position: relative; margin: 0; padding: 0.4rem 1rem 1.2rem 0; list-style: none; }
