@@ -75,6 +75,24 @@ recall for baseline and tracklist, and 92% and 90% for web. Two right answers ha
 marked wrong: "Get Lucky (Radio Edit - feat. ...)", and "One Night/All Night |
 Generator", which is two songs on one release. The agent and its answers didn't change.
 
+## See it as a map
+
+![Popstar's rollout drawn as a transit map: four colored lines branch off as the campaign grows, and all of them end at release day](docs/map.png)
+
+`web/` draws the timelines as transit maps. Each part of the campaign is a line, each event is a
+stop at its real date, and all the lines end at release day. Pick a stop to see the quote and
+the article behind it, or pick an article to see every stop it backs. Gray stops are events the
+agent missed.
+
+```
+python build_web.py                      # rebuild from the saved answers
+python build_web.py --from timelines     # or from your own runs
+python -m http.server -d web 8000        # then open http://localhost:8000
+```
+
+It's plain HTML, CSS and JavaScript with nothing to install, so any static host can serve the
+`web` folder. It only shows saved results: visitors can't start a run or use your key.
+
 ## Timeline: the whole campaign, not just the singles
 
 `timeline.py` builds a dated timeline: announcements, singles, videos, previews at shows,

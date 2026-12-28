@@ -99,6 +99,7 @@ def main():
         answer = t.research(model, "Test Artist", "Test Album", out=tmp)
         assert [e["what"] for e in answer["events"]] == ["Teaser", "Hidden comes out"]
         assert [e["date_on_page"] for e in answer["events"]] == [False, True]
+        assert answer["titles"] == {PAGE: "News"}
         assert answer["cost"] == {"steps": 5, "searches": 0, "pages": 2, "tokens": 55}
         assert model.requests[1]["messages"][-1]["role"] == "assistant"  # a paused turn goes straight back
         assert "didn't open" in str(model.requests[2]["messages"][-1])
