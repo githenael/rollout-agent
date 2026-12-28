@@ -3,6 +3,7 @@
     python timeline.py "Artist" "Album"                 one album
     python timeline.py --truth timeline_truth.csv       every album in the answer key
     python timeline.py --score                          compare with the answer key, no key needed
+    python timeline.py --saved                          score the answers saved in results/timeline
 
 Add --mode to choose where it looks:
     web      anywhere (the default)
@@ -252,12 +253,14 @@ def short(x, limit=600):
 
 # ---------- scoring ----------
 
-STRICT = ("announcement", "album", "video")  # these share words and dates with other events
+# These share words and dates with other events, so the kind has to fit too.
+# Albums are often announced in a post, so "social" counts as an announcement.
+STRICT = {"announcement": ("announcement", "social"), "album": ("album",), "video": ("video",)}
 
 
 def matches(row, event):
     """Same thing at about the same time. `match` is words joined by & (all) and | (any)."""
-    if row["kind"] in STRICT and event["kind"] != row["kind"]:
+    if event["kind"] not in STRICT.get(row["kind"], KINDS):
         return False
     first, last = parse(row["date"])
     start, end = parse(event["date"])
@@ -366,9 +369,11 @@ def main():
     p.add_argument("--truth", help="CSV with artist and album columns")
     p.add_argument("--mode", choices=MODES, default="web")
     p.add_argument("--score", action="store_true")
+    p.add_argument("--saved", action="store_true", help="score the answers in results/timeline")
     args = p.parse_args()
-    if args.score:
-        show_scores(HERE / "timeline_truth.csv", HERE / "timelines")
+    if args.score or args.saved:
+        folder = HERE / "results" / "timeline" if args.saved else HERE / "timelines"
+        show_scores(HERE / "timeline_truth.csv", folder)
         return
     if args.truth:
         with open(args.truth, newline="", encoding="utf-8-sig") as f:

@@ -1,0 +1,85 @@
+{
+  "artist": "Kaytranada",
+  "album": "Ain't No Damn Way!",
+  "album_date": "2025-08-15",
+  "events": [
+    {
+      "date": "2025-07-17",
+      "kind": "announcement",
+      "what": "Kaytranada and Justice announced a co-headlining fall arena tour (tour news before the album was revealed).",
+      "source_url": "https://consequence.net/2025/07/justice-kaytranada-2025-tour-dates/",
+      "quote_start": "Justice and Kaytranada have announced a co-headlining Fall 2025 tour.",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-07-25",
+      "kind": "other",
+      "what": "General ticket sales for the Justice co-headlining tour were scheduled to open.",
+      "source_url": "https://consequence.net/2025/07/justice-kaytranada-2025-tour-dates/",
+      "quote_start": "Tickets go on sale to the general public on Friday, July 25th",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-08-11",
+      "kind": "announcement",
+      "what": "Kaytranada announced Ain't No Damn Way! on Instagram, four days before release.",
+      "source_url": "https://ca.billboard.com/music/music-news/kaytranada-ain-t-no-damn-way",
+      "quote_start": "by announcing that he has a brand new album ready to go titled",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-08-11",
+      "kind": "social",
+      "what": "In an Instagram Story, he framed the album as beat-focused music for workouts, dancing and studying.",
+      "source_url": "https://ca.billboard.com/music/music-news/kaytranada-ain-t-no-damn-way",
+      "quote_start": "this album is strictly for workouts, dancing and studying and for people that love beats",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-08-11",
+      "kind": "social",
+      "what": "He posted the announcement on X with the caption 'ALL ABOUT THE BEATS.'",
+      "source_url": "https://ca.billboard.com/music/music-news/kaytranada-ain-t-no-damn-way",
+      "quote_start": "He captioned the announcement \"ALL ABOUT THE BEATS.\"",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-08-11",
+      "kind": "other",
+      "what": "The apparent cover art surfaced through the 'Space Invader' pre-save link and his Instagram Story.",
+      "source_url": "https://ca.billboard.com/music/music-news/kaytranada-ain-t-no-damn-way",
+      "quote_start": "The album’s potential cover, which appears through the \"Space Invader\"",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-08-12",
+      "kind": "single",
+      "what": "Lead single 'Space Invader', the only pre-release single found, came out.",
+      "source_url": "https://hypebeast.com/2025/8/kaytranada-aint-no-damn-way-album-release-info-space-invader-stream",
+      "quote_start": "Lead single “SPACE INVADER” is out now",
+      "date_on_page": false
+    },
+    {
+      "date": "2025-08-12",
+      "kind": "press",
+      "what": "Press coverage carried the official press release pitching the album as a return to his dance music roots.",
+      "source_url": "https://hypebeast.com/2025/8/kaytranada-aint-no-damn-way-album-release-info-space-invader-stream",
+      "quote_start": "An official press release describes the project – his first since 2024’s Timeless",
+      "date_on_page": false
+    },
+    {
+      "date": "2025-08-15",
+      "kind": "album",
+      "what": "Ain't No Damn Way! was released on RCA Records.",
+      "source_url": "https://djmag.com/news/kaytranada-shares-new-album-aint-no-damn-way-listen",
+      "quote_start": "Out today via RCA Records, the record marks “an intentional return to his dance music root",
+      "date_on_page": true
+    }
+  ],
+  "cost": {
+    "steps": 1,
+    "searches": 6,
+    "pages": 6,
+    "tokens": 228302
+  }
+}
