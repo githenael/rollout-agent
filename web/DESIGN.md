@@ -21,6 +21,11 @@ A transit map for album rollouts, in the same family as
 - No album covers or photos. They belong to other people.
 - Article cards are sized by how many stops they back.
 
+## Mapping a new album
+- The form's two boxes are the two ends of a line, like Drake Number's From and To.
+- While the agent works, each search and article is a stop on a plain ink line. The four line
+  colors stay reserved for the map, and amber marks where it is now.
+
 ## On a phone
 The map turns to run down the page, and a stop opens in place. Gaps between stops still follow
 time, but are capped so there's less to scroll.

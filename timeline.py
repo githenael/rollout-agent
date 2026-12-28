@@ -188,12 +188,22 @@ def opened(block):
     return result.url, f"{title}\n{result.content.source.data}"
 
 
-def create(client, mode, blocked, messages):
+def ask(client, watch, **request):
+    """One reply. With watch, it's streamed, and watch sees each search and page as it happens."""
+    if not watch:
+        return client.messages.create(**request)
+    with client.messages.stream(**request) as stream:
+        for event in stream:
+            watch(event)
+        return stream.get_final_message()
+
+
+def create(client, mode, blocked, messages, watch=None):
     """One request. A site that turns Anthropic's search away is dropped and the request retried."""
     while True:
         try:
-            return client.messages.create(model=MODEL, max_tokens=8192, system=SYSTEM,
-                                          tools=tools(mode, blocked), messages=messages)
+            return ask(client, watch, model=MODEL, max_tokens=8192, system=SYSTEM,
+                       tools=tools(mode, blocked), messages=messages)
         except Exception as error:
             named = set(re.findall(r"[\w.-]+\.\w+", str(error)))
             refused = named & set(PRESS) - blocked
@@ -203,12 +213,12 @@ def create(client, mode, blocked, messages):
             blocked |= refused
 
 
-def run(client, artist, album, log, mode="web"):
+def run(client, artist, album, log, mode="web", watch=None):
     pages, asked, blocked = {}, {}, set()
     searches = opens = tokens = rejected = 0
     messages = [{"role": "user", "content": f"Research the rollout of the album {album!r} by {artist!r}."}]
     for step in range(1, MAX_STEPS + 1):
-        response = create(client, mode, blocked, messages)
+        response = create(client, mode, blocked, messages, watch)
         tokens += response.usage.input_tokens + response.usage.output_tokens
         log({"step": step, "stop_reason": response.stop_reason, "tokens_in": response.usage.input_tokens,
              "tokens_out": response.usage.output_tokens, "content": [short(readable(b)) for b in response.content]})

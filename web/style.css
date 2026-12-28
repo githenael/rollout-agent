@@ -160,3 +160,71 @@ h1 { font-size: clamp(2.6rem, 6.5vw, 5rem); font-weight: 900; letter-spacing: -0
 @media (prefers-reduced-motion: no-preference) {
   .dot text, .ride li { transition: opacity 0.15s; }
 }
+
+/* ----- mapping a new album ----- */
+[hidden] { display: none !important; }
+h1 { overflow-wrap: anywhere; }
+.empty { padding: 3rem 1.5rem; }
+.notes { margin-top: 0.8rem; max-width: 46rem; }
+.notes summary { cursor: pointer; font-weight: 700; }
+.notes p { margin-top: 0.4rem; white-space: pre-line; }
+.go { display: inline-block; padding: 0.85rem 1.4rem 0.65rem; border: 0; border-radius: 4px; background: var(--ink); color: #fff; font-weight: 800; text-decoration: none; }
+.go:hover { background: #26356e; }
+.go:disabled { background: #98a2b9; cursor: default; }
+.ticket { padding: 1.5rem; background: var(--paper); border-radius: 6px; }
+.ends { position: relative; display: grid; gap: 0.35rem; padding-left: 4.5rem; }
+.ends label, .code, .ticket legend { font-weight: 700; }
+.ends label + input + label { margin-top: 0.85rem; }
+.ticket input:not([type='radio']) { width: 100%; padding: 0.75rem 0.9rem 0.55rem; border: 2px solid var(--rule); border-radius: 4px; background: #fff; color: var(--ink); font: inherit; font-size: 1.12rem; }
+.ticket input:not([type='radio']):focus { border-color: var(--ink); outline: 3px solid var(--amber); outline-offset: 0; }
+/* The two ends of the line, like Drake Number's From and To. */
+.ends::before { content: ''; position: absolute; left: 1rem; top: 3.4rem; bottom: 1.6rem; width: 9px; background: var(--sign); }
+.ends::after { content: ''; position: absolute; left: 0.2rem; top: 2.55rem; bottom: 0.55rem; width: 2.1rem;
+  background: radial-gradient(circle at 50% 1.05rem, #fff 0 0.68rem, var(--ink) 0.72rem 1.03rem, transparent 1.06rem), radial-gradient(circle at 50% calc(100% - 1.05rem), #fff 0 0.68rem, var(--ink) 0.72rem 1.03rem, transparent 1.06rem); }
+.ticket fieldset { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 1.3rem 0 0; padding: 0 0 0 4.5rem; border: 0; }
+.ticket legend { padding: 0; margin-bottom: 0.3rem; }
+.ticket input[type='radio'] { width: 1.15rem; height: 1.15rem; margin: 0 0.35rem 0 0; vertical-align: -0.12rem; accent-color: var(--ink); }
+.code { display: grid; gap: 0.35rem; margin: 1.2rem 0 0 4.5rem; max-width: 22rem; }
+.buy { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.2rem; margin: 1.5rem 0 0 4.5rem; }
+.buy p { color: var(--ink-soft); }
+.problem { margin: 0.9rem 0 0 4.5rem; font-weight: 700; color: var(--sign); }
+.problem:empty { display: none; }
+.trip { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-bottom: 1.25rem; background: var(--paper); border-radius: 6px; overflow: hidden; }
+.trip-head { padding: 1.5rem; background: var(--ink); color: #fff; }
+.trip.failed .trip-head { background: #68738f; }
+.trip-head h2 { margin-bottom: 0.6rem; font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 900; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+.clock { margin-top: 1.4rem; }
+.clock b { display: block; font-size: 2.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.plain { margin-top: 1.2rem; padding: 0.55rem 0.95rem 0.38rem; border: 2px solid currentColor; border-radius: 4px; background: none; font-weight: 700; }
+.plain:hover:not(:disabled) { background: #fff; color: var(--ink); border-color: #fff; }
+.trip .go { margin-top: 1.3rem; background: var(--amber); color: var(--ink); }
+.steps-done { margin: 0; padding: 1.5rem 1.5rem 1.2rem; list-style: none; }
+.steps-done li { position: relative; padding: 0 0 0.95rem 2.3rem; overflow-wrap: anywhere; }
+.steps-done li::before { content: ''; position: absolute; left: 0.45rem; top: 0.6rem; bottom: -0.6rem; width: 7px; background: var(--ink); }
+.steps-done li:last-child::before { display: none; }
+.steps-done li::after { content: ''; position: absolute; left: 0; top: 0.02rem; width: 1.35rem; height: 1.35rem; border: 4px solid var(--ink); border-radius: 50%; background: #fff; }
+.steps-done .search::after { left: 0.28rem; top: 0.32rem; width: 0.8rem; height: 0.8rem; background: var(--ink); }
+.steps-done .shut { color: var(--ink-soft); }
+.steps-done .shut::after { border-color: #97a1b8; }
+.steps-done .now { font-weight: 700; }
+.steps-done .now::after { background: var(--amber); }
+.steps-done a { text-underline-offset: 3px; text-decoration-color: var(--rule); }
+.finished { margin: 0; padding: 0; list-style: none; background: var(--paper); border-radius: 6px; }
+.finished li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.95rem 1.25rem 0.75rem; }
+.finished li + li { border-top: 2px solid var(--ground); }
+.finished a { text-decoration: none; }
+.finished b { margin-right: 0.6rem; font-size: 1.2rem; font-weight: 800; }
+.finished a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.finished em { font-style: normal; color: var(--ink-soft); white-space: nowrap; }
+@media (max-width: 47.99rem) {
+  .ticket { padding: 1.1rem; }
+  .ends { padding-left: 3.3rem; }
+  .ticket fieldset { padding-left: 0; }
+  .code, .buy, .problem { margin-left: 0; }
+  .trip { grid-template-columns: 1fr; }
+  .steps-done { padding: 1.25rem 1.1rem 0.5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .steps-done .now::after { animation: wait 1.4s ease-in-out infinite alternate; }
+  @keyframes wait { to { background: #fff; } }
+}

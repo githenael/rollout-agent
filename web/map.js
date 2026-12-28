@@ -36,25 +36,40 @@ function open(id) {
   article = null;
   chosen = NARROW.matches ? -1 : 0;
   document.title = `${album.album} by ${album.artist}: Rollout Map`;
-  $('tabs').innerHTML = window.ROLLOUTS.map(a =>
-    `<a href="#${a.id}"${a === album ? ' aria-current="page"' : ''}>${esc(a.album)}</a>`).join('');
+  $('run').hidden = true;
+  $('album').hidden = false;
+  tabs();
   $('title').textContent = album.album;
   $('lede').textContent = summary();
   const missed = stops.filter(s => s.missed).length;
   const vague = stops.some(s => s.date.length === 7 && s.line !== 'album');
   $('key').innerHTML = [
     vague && '<b>Dashed stops:</b> the articles give the month but not the day.',
+    album.checked === false && '<b>Not checked:</b> this map hasn’t been scored against an answer key, so expect gaps.',
     missed && `<b>Gray stops:</b> the agent missed these. They come from the answer key it was scored against.`,
   ].filter(Boolean).join(' ');
+  $('notes').hidden = !album.notes;
+  $('notes').open = false;
+  $('notes').lastElementChild.textContent = album.notes || '';
   draw();
   coverage();
+}
+
+// With the server running there can be many albums, so show a few and link to the rest.
+function tabs() {
+  const all = window.ROLLOUTS, now = $('album').hidden ? null : album;
+  const few = window.CAN_RUN ? all.slice(0, 3) : all;
+  if (now && !few.includes(now)) few[few.length - 1] = now;
+  const name = a => a.album.length > 22 ? a.album.slice(0, 21).trimEnd() + '…' : a.album;
+  $('tabs').innerHTML = (window.CAN_RUN ? `<a href="#new"${now ? '' : ' aria-current="page"'}>Map an album</a>` : '')
+    + few.map(a => `<a href="#${esc(a.id)}"${a === now ? ' aria-current="page"' : ''}>${esc(name(a))}</a>`).join('');
 }
 
 function summary() {
   const out = time(album.date);
   const ago = t => { const d = Math.round((out - t) / DAY); return d < 21 ? plural(d, 'day') : plural(Math.round(d / 7), 'week'); };
   const song = stops.find(s => s.kind === 'single' && !s.missed);
-  const news = stops.find(s => s.kind === 'announcement' && /announced$/.test(s.name));
+  const news = stops.find(s => s.kind === 'announcement' && /announced$/i.test(s.name));
   let text = `${album.artist} released it on ${longDate(album.date)}.`;
   if (song && news) {
     text += song.at < news.at
@@ -91,13 +106,18 @@ function spread(points, gap, max) {
 }
 
 function drawAcross() {
+  const title = album.album.length > 22 ? album.album.slice(0, 21).trimEnd() + '…' : album.album;
   const W = Math.max($('map').clientWidth, 720), GAP = 25, SLOPE = Math.SQRT1_2;
-  const left = 184, right = W - Math.max(width(album.album, 21, 900), 90) - 62;
-  const start = Math.min(...stops.map(s => s.at)), end = time(album.date);
+  const left = 184, right = W - Math.max(width(title, 21, 900), 90) - 62;
+  const end = time(album.date), start = Math.min(...stops.map(s => s.at), end - 7 * DAY);
   const x = t => left + (t - start) / (end - start) * (right - left);
 
   const rows = Object.keys(LINES).map(line => ({ line, stops: stops.filter(s => s.line === line) }))
     .filter(r => r.stops.length).sort((a, b) => a.stops[0].at - b.stops[0].at);
+  if (!rows.length) {
+    $('map').innerHTML = '<p class="empty">The agent only found the release date for this one.</p>';
+    return;
+  }
   for (const row of rows) {
     const before = row.stops.filter(s => s.at < end), onDay = row.stops.filter(s => s.at >= end);
     const spots = spread(before.map(s => x(s.at)), GAP, right - 40);
@@ -131,11 +151,14 @@ function drawAcross() {
   });
   const bottom = y + Math.max(rows.at(-1).down, 30) + 16, H = bottom + 8;
 
-  let svg = '';
+  let svg = '', said = -Infinity;
   for (let d = new Date(start); ;) {
     d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
     if (+d >= end) break;
-    svg += `<line class="month-line" x1="${x(+d)}" x2="${x(+d)}" y1="0" y2="${H}"/><text class="month" x="${x(+d) + 8}" y="26">${MONTHS[d.getUTCMonth()]}</text>`;
+    if (x(+d) - said > 92) {               // long campaigns only mark every second or third month
+      said = x(+d);
+      svg += `<line class="month-line" x1="${said}" x2="${said}" y1="0" y2="${H}"/><text class="month" x="${said + 8}" y="26">${MONTHS[d.getUTCMonth()]}</text>`;
+    }
   }
   const first = new Date(start), next = Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 1);
   svg += next < end ? `<text class="month" x="${x(next) - 8}" y="26" text-anchor="end">${MONTHS[first.getUTCMonth()]}</text>`
@@ -167,7 +190,7 @@ function drawAcross() {
   const top = rows[0].y - 24, tall = rows.at(-1).y - rows[0].y + 48;
   svg += `<g class="dot" data-i="${last.i}" role="button" tabindex="0" aria-label="${esc(album.album)}, release day, ${longDate(album.date)}">
     <rect class="end" x="${right - 20}" y="${top}" width="40" height="${tall}" rx="20"/>
-    <text class="end-name" x="${right + 34}" y="${top + tall / 2 - 2}">${esc(album.album)}</text>
+    <text class="end-name" x="${right + 34}" y="${top + tall / 2 - 2}">${esc(title)}</text>
     <text class="end-date" x="${right + 34}" y="${top + tall / 2 + 20}">${shortDate(album.date)}</text></g>`;
 
   for (const row of rows) {
@@ -201,6 +224,7 @@ function drawAcross() {
 
 // On a phone, time runs down the page and each stop opens in place.
 function drawDown() {
+  if (stops.length < 2) { $('map').innerHTML = '<p class="empty">The agent only found the release date for this one.</p>'; return; }
   const lines = Object.keys(LINES).filter(l => stops.some(s => s.line === l))
     .sort((a, b) => stops.find(s => s.line === a).at - stops.find(s => s.line === b).at);
   let html = '', month = '';
@@ -238,6 +262,7 @@ function trackDown(lines) {
 // ---------- the chosen stop and the articles ----------
 
 function proof(s) {
+  if (!s.sources.length) return '<div class="proof"><p>No article was quoted for this date, so check it.</p></div>';
   return `<div class="proof"><ul>${s.sources.map(src => {
     const a = album.articles[src.url];
     const quote = src.quote ? `<blockquote><mark>${esc(src.quote.replace(/^["“]+|["”]+$/g, ''))}</mark></blockquote>` : '';
@@ -261,7 +286,7 @@ function coverage() {
   const used = Object.entries(album.articles)
     .map(([url, a]) => ({ url, ...a, stops: stops.filter(s => !s.missed && s.sources.some(x => x.url === url)) }))
     .filter(a => a.stops.length).sort((a, b) => b.stops.length - a.stops.length || !!b.headline - !!a.headline);
-  $('coverage-title').textContent = `The ${plural(used.length, 'article')} behind this map`;
+  $('coverage-title').textContent = `The ${used.length === 1 ? 'article' : plural(used.length, 'article')} behind this map`;
   $('clips').innerHTML = used.map(a => {
     const n = a.stops.length, size = n >= 6 ? 'big' : n >= 3 ? 'mid' : '';
     const link = `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.headline || a.outlet)}</a>`;
@@ -315,8 +340,13 @@ let wide = innerWidth;
 addEventListener('resize', () => {
   if (innerWidth === wide) return;       // phones resize when the address bar hides
   wide = innerWidth;
+  if ($('album').hidden) return;
   if (!NARROW.matches && chosen < 0) chosen = 0;
   draw();
 });
-addEventListener('hashchange', () => { open(location.hash.slice(1)); scrollTo(0, 0); });
-document.fonts.load('800 16px Overpass').finally(() => open(location.hash.slice(1)));
+const go = () => {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (id === 'new' && window.CAN_RUN) window.showRun(); else open(id);
+};
+addEventListener('hashchange', () => { go(); scrollTo(0, 0); });
+document.fonts.load('800 16px Overpass').finally(go);

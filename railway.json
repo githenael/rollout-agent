@@ -1,0 +1,8 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "deploy": {
+    "startCommand": "python server.py --online",
+    "healthcheckPath": "/api/status",
+    "restartPolicyType": "ON_FAILURE"
+  }
+}

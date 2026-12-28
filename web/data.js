@@ -2,6 +2,8 @@
 window.ROLLOUTS = [
  {
   "id": "popstar",
+  "checked": true,
+  "notes": "",
   "artist": "Tinashe",
   "album": "Popstar",
   "date": "2026-09-25",
@@ -471,6 +473,8 @@ window.ROLLOUTS = [
  },
  {
   "id": "usb002",
+  "checked": true,
+  "notes": "",
   "artist": "Fred again..",
   "album": "USB002",
   "date": "2025-12-12",
@@ -1009,6 +1013,8 @@ window.ROLLOUTS = [
  },
  {
   "id": "ain-t-no-damn-way",
+  "checked": true,
+  "notes": "",
   "artist": "Kaytranada",
   "album": "Ain't No Damn Way!",
   "date": "2025-08-15",

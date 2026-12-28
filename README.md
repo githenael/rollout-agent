@@ -94,8 +94,36 @@ python build_web.py --from timelines     # or from your own runs
 python -m http.server -d web 8000        # then open http://localhost:8000
 ```
 
-It's plain HTML, CSS and JavaScript with nothing to install, so any static host can serve the
-`web` folder. It only shows saved results: visitors can't start a run or use your key.
+The page is plain HTML, CSS and JavaScript, so any static host can serve the `web` folder. On
+its own it only shows the saved maps.
+
+### Map a new album from the browser
+
+`server.py` adds a "Map an album" page. Type an artist and an album, watch each search and
+article come in, and the map draws itself at the end.
+
+```
+pip install -r requirements.txt
+read -s "ANTHROPIC_API_KEY?Key: " && export ANTHROPIC_API_KEY   # zsh; about $0.50 to $1 a run
+python server.py             # opens http://localhost:8000, only on your computer
+python test_server.py        # the whole thing against a pretend API, no key needed
+```
+
+To put it online, run `python server.py --online` with these set:
+
+| Setting | What it does |
+|---|---|
+| `ANTHROPIC_API_KEY` | Pays for runs. It stays on the server and is never sent to the page |
+| `PASSCODE` | Needed to start a run, at least 12 characters. The server won't start online without it |
+| `DAILY_RUNS` | Most runs in any 24 hours, 5 unless set. Failed and stopped runs count too |
+| `DATA_DIR` | Where finished maps are saved. Point it at a disk that survives a redeploy |
+
+Anyone can look at finished maps and follow a run in progress. Only one run goes at a time,
+each stops after 20 minutes, and an album that's already mapped opens for free. New maps say
+"not checked", because only the first three were scored against an answer key.
+
+`railway.json` has what Railway needs. Also set a monthly spending limit in the Anthropic
+Console, so a leaked passcode can't cost more than that.
 
 ## Timeline: the whole campaign, not just the singles
 
