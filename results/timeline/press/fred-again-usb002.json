@@ -1,0 +1,181 @@
+{
+  "artist": "Fred again..",
+  "album": "USB002",
+  "album_date": "2025-12-12",
+  "events": [
+    {
+      "date": "2025-09-25",
+      "kind": "announcement",
+      "what": "Fred posted a banner-drop video announcing USB002 as 10 weeks, 10 songs, 10 cities.",
+      "source_url": "https://uproxx.com/indie/fred-again-usb-002/",
+      "quote_start": "a banner unfurls and drapes over the side of the building behind him. It reads, “USB002, 1",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-10",
+      "kind": "show",
+      "what": "Tour show in Glasgow with HAAi and ¥ØU$UK€ ¥UK1MAT$U.",
+      "source_url": "https://ra.co/news/83821",
+      "quote_start": "So far, the artist has played shows in Glasgow (with HAAi and ¥ØU$UK€ ¥UK1MAT$U) and Bruss",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-10",
+      "kind": "show",
+      "what": "Tour show in Brussels.",
+      "source_url": "https://ra.co/news/83821",
+      "quote_start": "So far, the artist has played shows in Glasgow (with HAAi and ¥ØU$UK€ ¥UK1MAT$U) and Bruss",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-10",
+      "kind": "show",
+      "what": "Tour show at Dublin's RDS Simmonscourt with EMA, Caolan Ryan and Fontaines DC DJs.",
+      "source_url": "https://djmag.com/news/fred-again-sammy-virji-and-reggie-release-new-single-talk-of-town-listen",
+      "quote_start": "Last week’s USB002 show took place at Dublin’s RDS Simmonscourt",
+      "date_on_page": false
+    },
+    {
+      "date": "2025-10",
+      "kind": "social",
+      "what": "Fred finished 'Talk of the Town' live on Twitch while in Dublin.",
+      "source_url": "https://djmag.com/news/fred-again-sammy-virji-and-reggie-release-new-single-talk-of-town-listen",
+      "quote_start": "Produced quickly and finished live on Twitch while Fred was in Dublin last week.",
+      "date_on_page": false
+    },
+    {
+      "date": "2025-10",
+      "kind": "single",
+      "what": "'HARDSTYLE 2' with KETTAMA and Shady Nasty was released (likely 31 October).",
+      "source_url": "https://djmag.com/news/fred-again-sammy-virji-and-reggie-release-new-single-talk-of-town-listen",
+      "quote_start": "It comes just days after the release of",
+      "date_on_page": false
+    },
+    {
+      "date": "2025-10-03",
+      "kind": "single",
+      "what": "'you're a star' with Amyl and The Sniffers came out as the first song.",
+      "source_url": "https://uproxx.com/indie/fred-again-ogdub-danny-brown-beam-parisi/",
+      "quote_start": "The new songs have started to come out. Last week, he partnered with Amyl And The Sniffers",
+      "date_on_page": false
+    },
+    {
+      "date": "2025-10-10",
+      "kind": "single",
+      "what": "'OGdub' with Danny Brown, BEAM and PARISI was released.",
+      "source_url": "https://uproxx.com/indie/fred-again-ogdub-danny-brown-beam-parisi/",
+      "quote_start": "This week’s dispatch is out today (October 10) and this time, he partners with",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-10-17",
+      "kind": "single",
+      "what": "'the floor' remixes with Skin On Skin and BEAM were released (date worked out from 'last week' on 24 October).",
+      "source_url": "https://www.thelineofbestfit.com/news/fred-again-releases-collaborative-tracks-with-caribou-and-floating-points",
+      "quote_start": "remixes with Skin On Skin & BEAM last week",
+      "date_on_page": false
+    },
+    {
+      "date": "2025-10-22",
+      "kind": "announcement",
+      "what": "The Lyon show with Floating Points and Caribou was announced, with an Apple Music livestream.",
+      "source_url": "https://ra.co/news/83821",
+      "quote_start": "The October 24th set at Halle Tony Garnier will stream live on Apple Music.",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-10-24",
+      "kind": "single",
+      "what": "'Facilita' with Caribou and MC Teteu was released.",
+      "source_url": "https://www.thelineofbestfit.com/news/fred-again-releases-collaborative-tracks-with-caribou-and-floating-points",
+      "quote_start": "has released two new tracks – \"Facilita\" with",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-10-24",
+      "kind": "single",
+      "what": "'Ambery' with Floating Points was released.",
+      "source_url": "https://www.thelineofbestfit.com/news/fred-again-releases-collaborative-tracks-with-caribou-and-floating-points",
+      "quote_start": "\"Facilita\" and \"Ambery\" are the latest releases from the new era",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-10-24",
+      "kind": "show",
+      "what": "Lyon show at Halle Tony Garnier with Floating Points and Caribou (date as announced in advance).",
+      "source_url": "https://ra.co/news/83821",
+      "quote_start": "will play a live set together in Lyon this Friday.",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-11",
+      "kind": "single",
+      "what": "'Talk of the Town' with Sammy Virji and Reggie was released.",
+      "source_url": "https://djmag.com/news/fred-again-sammy-virji-and-reggie-release-new-single-talk-of-town-listen",
+      "quote_start": "and Irish artist Reggie for a new collaborative single, ‘Talk of the Town’.",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-11",
+      "kind": "show",
+      "what": "Vancouver Convention Centre show with Skream & Benga and SICARIA, where the Blanco collaboration was unveiled.",
+      "source_url": "https://www.clashmusic.com/news/fred-again-and-blanco-combine-on-solo/",
+      "quote_start": "Last week’s USB002 show took place in Vancouver’s Convention Centre alongside Skream & Ben",
+      "date_on_page": false
+    },
+    {
+      "date": "2025-12",
+      "kind": "single",
+      "what": "'I Luv U' with Wallfacer, the last weekly song, came out just before the Mexico City show.",
+      "source_url": "https://www.nme.com/news/music/fred-again-announces-10-more-shows-in-new-york-and-london-as-part-of-usb002-tour-3918782",
+      "quote_start": "The final song released was ‘I Luv U’ with Wallfacer, which was released just before the M",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-12",
+      "kind": "show",
+      "what": "Mexico City show closed the 10-week run, with Latin Mafia, Loris and Ezya.",
+      "source_url": "https://www.nme.com/news/music/fred-again-announces-10-more-shows-in-new-york-and-london-as-part-of-usb002-tour-3918782",
+      "quote_start": "closed out last week with a closing night in Mexico City.",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-12",
+      "kind": "press",
+      "what": "Fred gave a rare interview, alongside Ezra Collective's Femi Koleoso, about songwriting and criticism.",
+      "source_url": "https://www.nme.com/news/music/fred-again-announces-10-more-shows-in-new-york-and-london-as-part-of-usb002-tour-3918782",
+      "quote_start": "the London DJ and producer opened up about his approach to songwriting and criticism in a ",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-12",
+      "kind": "album",
+      "what": "The USB002 vinyl compilation of the weekly songs was out.",
+      "source_url": "https://www.nme.com/news/music/fred-again-announces-10-more-shows-in-new-york-and-london-as-part-of-usb002-tour-3918782",
+      "quote_start": "A vinyl compilation of the songs released over the past 10 weeks is out now",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-12-05",
+      "kind": "single",
+      "what": "'solo' with Blanco was released.",
+      "source_url": "https://www.clashmusic.com/news/fred-again-and-blanco-combine-on-solo/",
+      "quote_start": "Fred again.. and Blanco combine on new single ‘Solo’.",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-12-05",
+      "kind": "show",
+      "what": "San Francisco show at Cow Palace with Hamdi, Oppidan and others.",
+      "source_url": "https://www.clashmusic.com/news/fred-again-and-blanco-combine-on-solo/",
+      "quote_start": "Tonight’s show will be held in San Francisco at Cow Palace alongside Hamdi, Oppidan",
+      "date_on_page": true
+    }
+  ],
+  "cost": {
+    "steps": 2,
+    "searches": 6,
+    "pages": 10,
+    "tokens": 460570
+  }
+}

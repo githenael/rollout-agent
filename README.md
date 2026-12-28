@@ -75,6 +75,60 @@ recall for baseline and tracklist, and 92% and 90% for web. Two right answers ha
 marked wrong: "Get Lucky (Radio Edit - feat. ...)", and "One Night/All Night |
 Generator", which is two songs on one release. The agent and its answers didn't change.
 
+## Timeline: the whole campaign, not just the singles
+
+`timeline.py` builds a dated timeline: announcements, singles, videos, previews at shows,
+tour news, interviews and social posts that got covered. It searches, opens articles, and
+must back every entry with words copied from a page it opened.
+
+```
+python test_timeline.py                                  # no key needed
+python timeline.py "Artist" "Album"                      # anywhere on the web
+python timeline.py "Artist" "Album" --mode press         # only the music press listed in PRESS
+```
+
+**What code checks:** the page was really opened, the quoted words are on it, and nothing is
+dated after the album. Anything that fails goes back to the model to fix. After two tries,
+entries that still fail are dropped. If the page doesn't show the date, the entry is marked
+"check the date".
+
+**What it doesn't check:** that the quote means what the entry says. Read the quote.
+
+`timeline_truth.csv` is the answer key: 41 events across three rollouts, written before
+the agent ran on them. To score both versions:
+
+```
+python timeline.py --truth timeline_truth.csv
+python timeline.py --truth timeline_truth.csv --mode press
+python timeline.py --score
+```
+
+Each entry can match only one event in the key, within three days. Entries that aren't in
+the key are listed to read, since the key can't hold every interview or post.
+
+Results on December 27, 2026, with `claude-sonnet-5-6`:
+
+| Mode | Kaytranada | Fred again.. | Tinashe | Key events found | Page shows the date | Tokens per album |
+|---|---|---|---|---|---|---|
+| web: anywhere | 4 of 4 | 14 of 23 | 13 of 14 | 31 of 41 (76%) | 45 of 48 | 333,000 |
+| press: music outlets only | 4 of 4 | 17 of 23 | 13 of 14 | 34 of 41 (83%) | 39 of 49 | 315,000 |
+
+`python timeline.py --saved` works these out from the answers in `results/timeline/`, which
+keep the first 90 characters of each quote.
+
+- **Scores move between runs.** An earlier run the same day, with the first scorer and key,
+  found 38 of 41 on the web and 31 of 41 in the press. So this doesn't show that either mode is better.
+- **Short campaigns come back nearly complete.** USB002, with a new city or song almost every
+  week for ten weeks, is where it falls short. Neither mode found Toronto or Chicago in November.
+- **Together they found 36 of 41.** Each caught things the other missed.
+
+**The key and scorer were fixed after the run.** The first scores were 30 (web) and 33 (press).
+The key had USB002's announcement on September 30, the date of an article. It was September 25.
+The scorer also rejected a correct album announcement because the agent called it "social".
+The agent and its answers didn't change.
+
+Instagram, X and YouTube aren't read directly. Posts only show up if an article covered them.
+
 ## Next steps
 
 1. Let the agent name the songs on a release, so a double single counts in full.

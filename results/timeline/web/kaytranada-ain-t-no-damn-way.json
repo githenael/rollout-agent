@@ -1,0 +1,85 @@
+{
+  "artist": "Kaytranada",
+  "album": "Ain't No Damn Way!",
+  "album_date": "2025-08-15",
+  "events": [
+    {
+      "date": "2025-07-17",
+      "kind": "announcement",
+      "what": "Kaytranada and Justice announced a co-headline North American fall tour (tour news, before the album was revealed).",
+      "source_url": "https://www.digitalmusicnews.com/2025/07/17/kaytranada-and-justice-announce-fall-north-american-tour/",
+      "quote_start": "Kaytranada and Justice announce a co-headlining fall tour across North America, launching ",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-07-29",
+      "kind": "announcement",
+      "what": "A Los Angeles Kia Forum date (October 24) was announced for the tour.",
+      "source_url": "https://www.grimygoods.com/2025/07/29/kaytranada-and-justice-announce-los-angeles-tour-date-at-kia-forum-snag-the-presale-code/",
+      "quote_start": "The two electronic acts will perform at the Kia Forum on October 24.",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-07-31",
+      "kind": "announcement",
+      "what": "A second Kia Forum show (October 25) was added.",
+      "source_url": "https://www.grimygoods.com/2025/07/29/kaytranada-and-justice-announce-los-angeles-tour-date-at-kia-forum-snag-the-presale-code/",
+      "quote_start": "concert at the Forum has been added for Oct. 25.",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-08",
+      "kind": "show",
+      "what": "Kaytranada previewed Space Invader in his HARD Summer set in Los Angeles.",
+      "source_url": "https://www.sonymusic.ca/press_release/kaytranada-releases-new-album-aint-no-damn-way-via-rca-records",
+      "quote_start": "he’s teased in sets over the course of the year including at HARD Summer earlier this mont",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-08-11",
+      "kind": "social",
+      "what": "He revealed the album title and Friday release on Instagram, with an image and the news that Space Invader was coming at midnight.",
+      "source_url": "https://www.yahoo.com/entertainment/articles/kaytranada-album-ain-t-no-195104027.html",
+      "quote_start": "\"Oh lord, not a new album called AIN'T NO DAMN WAY! – coming out this Friday???\" he wrote ",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-08-11",
+      "kind": "social",
+      "what": "In an Instagram Story he described who the album is for.",
+      "source_url": "https://www.yahoo.com/entertainment/articles/kaytranada-album-ain-t-no-195104027.html",
+      "quote_start": "this album is strictly for workouts, dancing and studying and for my people that love beat",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-08-11",
+      "kind": "press",
+      "what": "RCA's press release announced the album, the lead single and the upcoming Justice tour together.",
+      "source_url": "https://www.sonymusic.ca/press_release/kaytranada-announces-new-album-aint-no-damn-way-out-this-friday-via-rca-records",
+      "quote_start": "KAYTRANADA announces his new album AIN’T NO DAMN WAY! out this Friday via RCA Records",
+      "date_on_page": true
+    },
+    {
+      "date": "2025-08-12",
+      "kind": "single",
+      "what": "Lead single Space Invader came out at midnight.",
+      "source_url": "https://www.sonymusic.ca/press_release/kaytranada-releases-new-album-aint-no-damn-way-via-rca-records",
+      "quote_start": "released the full-length’s lead single “SPACE INVADER” later that night.",
+      "date_on_page": false
+    },
+    {
+      "date": "2025-08-15",
+      "kind": "album",
+      "what": "Ain't No Damn Way! was released on RCA.",
+      "source_url": "https://www.sonymusic.ca/press_release/kaytranada-releases-new-album-aint-no-damn-way-via-rca-records",
+      "quote_start": "KAYTRANADA releases his new album AIN’T NO DAMN WAY! via RCA Records.",
+      "date_on_page": true
+    }
+  ],
+  "cost": {
+    "steps": 1,
+    "searches": 6,
+    "pages": 10,
+    "tokens": 328306
+  }
+}
