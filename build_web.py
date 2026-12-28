@@ -12,6 +12,7 @@ are added as missed stops, so the page shows the agent's gaps too.
 import argparse
 import csv
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 from urllib.parse import urlparse
@@ -43,6 +44,20 @@ def outlet(url):
 def tidy(name):
     """Older answers kept the name as it was typed. Capitalize those typed all in lowercase."""
     return " ".join(w[:1].upper() + w[1:] for w in name.split(" ")) if name.islower() else name
+
+
+def assumed(run):
+    """What the agent took the request to mean, when that isn't exactly what was typed."""
+    if run.get("assumption"):
+        return run["assumption"]
+    # Before it had a place of its own, it came first in the notes.
+    old = re.match(r"assumption[^:\n]{0,20}:\s*(.+?)(?:\n\s*\n|$)", run.get("notes", ""), re.I | re.S)
+    if old:
+        return old[1].strip()
+    asked = run.get("asked", run["album"])
+    if plain(asked) not in plain(run["album"]) and plain(run["album"]) not in plain(asked):
+        return f"You asked for “{asked}”. This map covers {run['album']}."
+    return ""
 
 
 def shorten(quote):
@@ -93,6 +108,8 @@ def name_of(e, album):
         return "Album announced"
     if e["kind"] == "video" and "video" not in about.lower():
         about += " video"
+    if e["kind"] == "social" and "post" not in about.lower():
+        about += " post"  # so it isn't mistaken for the song it's about
     return about if len(about) <= 26 else about[:25].rstrip() + "…"
 
 
@@ -104,7 +121,7 @@ def load(folder, names):
             run = json.loads(path.read_text(encoding="utf-8"))
             album = albums.setdefault(path.stem, {"artist": tidy(run["artist"]), "album": tidy(run["album"]),
                                                   "date": run["album_date"], "events": [], "headlines": {},
-                                                  "notes": run.get("notes", "")})
+                                                  "notes": run.get("notes", ""), "assumption": assumed(run)})
             album["headlines"].update(run.get("titles", {}))
             given = names["stops"].get(f"{mode}/{path.stem}", [])
             by_hand = len(given) == len(run["events"]) and "about" not in run["events"][0]
@@ -144,7 +161,7 @@ def build(folder, more=None):
                     articles[source["url"]] += 1
         # Scored albums get the short address. Others use both names, since albums can share a title.
         out.append({"id": slug("", album["album"]) if rows else key, "checked": bool(rows), "key": len(rows),
-                    "notes": "" if rows else album["notes"], "artist": album["artist"], "album": album["album"], "date": album["date"],
+                    "notes": "" if rows else album["notes"], "assumption": "" if rows else album["assumption"], "artist": album["artist"], "album": album["album"], "date": album["date"],
                     "stops": stops, "articles": {
                         url: {"outlet": outlet(url), "headline": headlines.get(url, "")}
                         for url in {**articles, **{s["sources"][0]["url"]: 0 for s in stops if s.get("missed")}}}})

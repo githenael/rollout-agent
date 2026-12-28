@@ -122,7 +122,8 @@ class Runs:
         name = slug(artist, album)
         if any((folder / mode / f"{name}.json").exists() for folder in (SHIPPED, self.data) for mode in MODES):
             return slug("", album) if any((SHIPPED / mode / f"{name}.json").exists() for mode in MODES) else name
-        return None
+        # Someone may have found it by another name, such as a song on it.
+        return next((a["id"] for a in self.albums() if slug(a["artist"], a["album"]) == name), None)
 
     # ----- runs -----
 

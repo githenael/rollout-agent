@@ -29,6 +29,13 @@ def main():
     assert {a["album"]: sum(bool(s.get("missed")) for s in a["stops"]) for a in data} == {
         "Popstar": 0, "USB002": 5, "Ain't No Damn Way!": 0}
     assert b.near("2025-10", "2025-10-31") and not b.near("2025-10-03", "2025-10-10")
+
+    # A real one: asked for the song "new flower", the agent mapped the album it's on.
+    old = {"album": "13 Months of Sunshine", "notes": "ASSUMPTION TO CHECK: I found no album called \"new flower\".\n\nNot confirmed:\n- a"}
+    assert b.assumed(old) == 'I found no album called "new flower".'
+    assert b.assumed({"album": "Popstar", "asked": "popstar", "notes": "Nothing on assumptions: fine"}) == ""
+    assert b.assumed({"album": "Brat", "asked": "brat (deluxe)"}) == ""
+    assert "“vacay”" in b.assumed({"album": "13 Months of Sunshine", "asked": "vacay"})
     print("all web checks passed")
 
 
