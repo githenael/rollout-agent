@@ -1,0 +1,62 @@
+{
+  "album": {
+    "id": 587470352,
+    "title": "I Hear You",
+    "type": "album",
+    "date": "2024-06-07"
+  },
+  "singles": [
+    {
+      "id": 419687767,
+      "title": "I Go",
+      "type": "single",
+      "date": "2021-07-09",
+      "source": "deezer"
+    },
+    {
+      "id": 445536515,
+      "title": "(It Goes Like) Nanana (Edit)",
+      "type": "single",
+      "date": "2023-06-15",
+      "source": "deezer"
+    },
+    {
+      "id": 501444821,
+      "title": "I Believe In Love Again",
+      "type": "single",
+      "date": "2023-11-08",
+      "source": "deezer"
+    },
+    {
+      "id": 559707902,
+      "title": "1+1=11",
+      "type": "single",
+      "date": "2024-04-04",
+      "source": "deezer"
+    },
+    {
+      "id": 577171331,
+      "title": "Lobster Telephone (Edit)",
+      "type": "single",
+      "date": "2024-05-16",
+      "source": "deezer"
+    }
+  ],
+  "stats": {
+    "singles": 5,
+    "days_between_singles": [
+      706,
+      146,
+      148,
+      42
+    ],
+    "days_first_single_to_album": 1064,
+    "days_last_single_to_album": 22
+  },
+  "notes": "All five songs are on the standard 10-track album. \"I Go\" (July 2021) is a judgement call: it predates the XL campaign by about two years, but it is on the album and listed as one of its singles. Nanana uses the June 2023 edit; the September 2023 Deezer release of the same song is not counted again. Lobster Telephone: Deezer and Stereogum give 16 May 2024, other sources say 17 May, and Apple Music/Shazam show a full-length version dated 8 May. Deezer date kept. Excluded: remixes, Nabi (not on the album) and the Bonus Tracks Edition material such as Find The Way, which came after the original album.",
+  "cost": {
+    "steps": 4,
+    "searches": 3,
+    "tokens": 79453
+  }
+}

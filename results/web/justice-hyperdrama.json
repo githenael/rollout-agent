@@ -1,0 +1,42 @@
+{
+  "album": {
+    "id": 526138472,
+    "title": "Hyperdrama",
+    "type": "album",
+    "date": "2024-04-26"
+  },
+  "singles": [
+    {
+      "id": 526422592,
+      "title": "One Night/All Night | Generator",
+      "type": "single",
+      "date": "2024-01-24",
+      "source": "deezer"
+    },
+    {
+      "title": "Incognito",
+      "date": "2024-03-06",
+      "source": "https://bleep.com/release/439199-justice-hyperdrama?lang=en_US"
+    },
+    {
+      "title": "Saturnine",
+      "date": "2024-03-20",
+      "source": "https://bleep.com/release/439199-justice-hyperdrama?lang=en_US"
+    }
+  ],
+  "stats": {
+    "singles": 3,
+    "days_between_singles": [
+      42,
+      14
+    ],
+    "days_first_single_to_album": 93,
+    "days_last_single_to_album": 37
+  },
+  "notes": "Deezer single 526422592 is a double A-side holding two songs, One Night/All Night and Generator (2024-01-24). Incognito and Saturnine have no separate Deezer entry in this artist's release list. All four songs are on the album. Judgement call: Neverender is excluded. An IMDb listing shows an official lyric video dated release day (2024-04-26), but Wikipedia dates its single release to after the album (26 or 27 Sept 2024). Count it if a release-day focus video qualifies. Afterimage (2025) and Mannequin Love (2025) were post-album singles and are excluded, as are the remixes.",
+  "cost": {
+    "steps": 4,
+    "searches": 2,
+    "tokens": 55422
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "album": {
+    "id": 596394832,
+    "title": "TIMELESS",
+    "type": "album",
+    "date": "2024-06-07"
+  },
+  "singles": [
+    {
+      "id": 518852042,
+      "title": "Lover/Friend",
+      "type": "ep",
+      "date": "2023-11-30",
+      "source": "deezer"
+    },
+    {
+      "id": 589661292,
+      "title": "Drip Sweat (feat. Channel Tres)",
+      "type": "single",
+      "date": "2024-06-04",
+      "source": "deezer"
+    }
+  ],
+  "stats": {
+    "singles": 2,
+    "days_between_singles": [
+      187
+    ],
+    "days_first_single_to_album": 190,
+    "days_last_single_to_album": 3
+  },
+  "notes": "Three campaign songs from two releases: the Lover/Friend + Stuntin double single (518852042, Deezer date 2023-11-30) and Drip Sweat (589661292, 2024-06-04). All three are on the 21-track album.\n- Wikipedia dates Stuntin 2023-12-01 and Lover/Friend 2023-11-30. It is treated as the same double release, probably a date or time zone difference.\n- Left out the 2024-05-22 Lover/Friend single (588275252) as a re-release of a song already counted.\n- Judgement call: Hypebeast calls Drip Sweat the first official single, while NME and Wikipedia count the 2023 tracks. The 2023 tracks are included because they are on the album and the announcement coverage tied them to it.\n- 4EVA and #RICHAXXHAITIAN are not on the album.",
+  "cost": {
+    "steps": 4,
+    "searches": 2,
+    "tokens": 49521
+  }
+}

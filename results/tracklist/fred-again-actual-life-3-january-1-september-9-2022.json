@@ -1,0 +1,62 @@
+{
+  "album": {
+    "id": 356437407,
+    "title": "Actual Life 3 (January 1 - September 9 2022)",
+    "type": "album",
+    "date": "2022-10-28"
+  },
+  "singles": [
+    {
+      "id": 352148547,
+      "title": "Danielle (smile on my face)",
+      "type": "single",
+      "date": "2022-09-14",
+      "source": "deezer"
+    },
+    {
+      "id": 356583187,
+      "title": "Bleu (better with time)",
+      "type": "single",
+      "date": "2022-09-23",
+      "source": "deezer"
+    },
+    {
+      "id": 356573367,
+      "title": "Kammy (like i do)",
+      "type": "single",
+      "date": "2022-10-03",
+      "source": "deezer"
+    },
+    {
+      "id": 358945057,
+      "title": "Delilah (pull me out of this)",
+      "type": "single",
+      "date": "2022-10-17",
+      "source": "deezer"
+    },
+    {
+      "id": 363095507,
+      "title": "Clara (the night is dark)",
+      "type": "single",
+      "date": "2022-10-27",
+      "source": "deezer"
+    }
+  ],
+  "stats": {
+    "singles": 5,
+    "days_between_singles": [
+      9,
+      10,
+      14,
+      10
+    ],
+    "days_first_single_to_album": 44,
+    "days_last_single_to_album": 1
+  },
+  "notes": "All five singles are on the album tracklist. Excluded Turn On The Lights again.. (feat. Future, 2022-07-29), Jungle (2022-06-29), Lights Out and Admit It (u dont want 2): they came out in 2022 before the album but aren't on its tracklist. Campaign membership is inferred from the tracklist and release timing using Deezer data only, not from announcements. Dates are as listed on Deezer.",
+  "cost": {
+    "steps": 4,
+    "searches": 0,
+    "tokens": 15701
+  }
+}

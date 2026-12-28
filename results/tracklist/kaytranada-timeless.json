@@ -1,0 +1,38 @@
+{
+  "album": {
+    "id": 596394832,
+    "title": "TIMELESS",
+    "type": "album",
+    "date": "2024-06-07"
+  },
+  "singles": [
+    {
+      "id": 518852042,
+      "title": "Lover/Friend",
+      "type": "ep",
+      "date": "2023-11-30",
+      "source": "deezer"
+    },
+    {
+      "id": 589661292,
+      "title": "Drip Sweat (feat. Channel Tres)",
+      "type": "single",
+      "date": "2024-06-04",
+      "source": "deezer"
+    }
+  ],
+  "stats": {
+    "singles": 2,
+    "days_between_singles": [
+      187
+    ],
+    "days_first_single_to_album": 190,
+    "days_last_single_to_album": 3
+  },
+  "notes": "Lover/Friend is counted once, using the original 2023-11-30 release (listed by Deezer as an EP), a two-track release with Stuntin plus instrumentals. Both songs are on TIMELESS. I treated it as the lead double single, although it came about six months before the album and Deezer alone doesn't show it was marketed as part of the campaign. The 2024-05-22 Lover/Friend single (588275252) is left out as a repeat. Drip Sweat (2024-06-04) came three days before the album. Excluded: #RICHAXXHAITIAN, 4EVA and Rebuke, none of which are on the album tracklist. Singles released only under a featured artist's page would not show up in this search.",
+  "cost": {
+    "steps": 4,
+    "searches": 0,
+    "tokens": 11079
+  }
+}

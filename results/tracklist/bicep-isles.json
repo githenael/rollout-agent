@@ -1,0 +1,54 @@
+{
+  "album": {
+    "id": 177933092,
+    "title": "Isles",
+    "type": "album",
+    "date": "2021-01-22"
+  },
+  "singles": [
+    {
+      "id": 136544182,
+      "title": "Atlas",
+      "type": "single",
+      "date": "2020-03-24",
+      "source": "deezer"
+    },
+    {
+      "id": 173244772,
+      "title": "Apricots",
+      "type": "single",
+      "date": "2020-10-06",
+      "source": "deezer"
+    },
+    {
+      "id": 183125342,
+      "title": "Saku",
+      "type": "single",
+      "date": "2020-11-17",
+      "source": "deezer"
+    },
+    {
+      "id": 192396662,
+      "title": "Sundial",
+      "type": "single",
+      "date": "2021-01-12",
+      "source": "deezer"
+    }
+  ],
+  "stats": {
+    "singles": 4,
+    "days_between_singles": [
+      196,
+      42,
+      56
+    ],
+    "days_first_single_to_album": 304,
+    "days_last_single_to_album": 10
+  },
+  "notes": "All four singles' lead tracks are on the standard album. The later singles also bundle earlier ones as extra tracks; each song is counted once. Atlas (2020-03-24) came about ten months before the album but is included because it is the album's opening track and is carried on the later singles. The Deluxe edition (2021-04-20) is excluded in favour of the standard album. Campaign membership is inferred from dates and tracklists, not from a label or artist statement.",
+  "cost": {
+    "steps": 4,
+    "searches": 0,
+    "tokens": 8983
+  }
+}

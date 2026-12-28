@@ -33,39 +33,53 @@ To try another model: `export AGENT_MODEL=claude-haiku-5-5`
 
 ## Score it
 
-Hand-code 10 rollouts in `truth.csv` **before** you run the agent on them.
-Separate singles with semicolons, and quote any field that contains a comma:
+`truth.csv` is the answer key: 10 dance albums and the 39 singles that led up to
+them, written **before** the agent ran on any of them. Each row links its source,
+and says why when a song was a close call. The agent only ever sees the artist and
+album.
+
+Only singles that came out before the album or on the same day count. To add an
+album, separate singles with semicolons and quote any field that contains a comma.
+
+Run each version and compare them:
 
 ```
-artist,album,album_date,singles
-Some Artist,Some Album,2024-03-01,First Single; Second Single
-```
-
-Count only singles that came out before the album or on the same day.
-
-Then run each version and compare them:
-
-```
-python agent.py --truth truth.csv --mode baseline
-python agent.py --truth truth.csv --mode tracklist
-python agent.py --truth truth.csv
+python agent.py --truth truth.csv --mode baseline    # Deezer releases only
+python agent.py --truth truth.csv --mode tracklist   # + reads the album's tracklist
+python agent.py --truth truth.csv                    # + searches the web
 python score.py
 ```
 
-| Mode | Precision | Recall | Exact |
-|---|---|---|---|
-| baseline: Deezer releases only | | | |
-| tracklist: + reads the album's tracklist | | | |
-| web: + searches the web | | | |
+Results on December 26, 2026, with `claude-sonnet-5-6`, one run per album:
 
-Web mode costs more: searches are billed on top of tokens, and the results add
-tokens too. Each answer lists its steps, searches and tokens under `cost`.
+| Mode | Precision | Recall | Exact albums | Tokens per album |
+|---|---|---|---|---|
+| baseline: Deezer releases only | 100% | 74% | 6 of 10 | 7,000 |
+| tracklist: + reads the album's tracklist | 100% | 74% | 6 of 10 | 14,000 |
+| web: + searches the web | 97% | 97% | 8 of 10 | 50,000 |
+
+`python score.py --saved` works these out from the answers in `results/`. No key needed.
+
+- **Web search is what helps.** Deezer has no separate entry for many singles. It had
+  none for Caribou's *Honey*, and the web found all four.
+- **The tracklist tool didn't change which singles it found,** and doubled the tokens.
+- **The two albums it got wrong.** Kaytranada's Stuntin came out as a double single that Deezer
+  names only after Lover/Friend. The agent says so in its notes, but it can only answer
+  with whole releases. It also counted Peggy Gou's I Go (2021), a close call the key
+  leaves out.
+- **One wrong album date.** Deezer doesn't list the original *Settle*, so the agent used
+  a 2014 edition.
+
+**The scoring was fixed after the run.** The first scores were 93% precision and 67%
+recall for baseline and tracklist, and 92% and 90% for web. Two right answers had been
+marked wrong: "Get Lucky (Radio Edit - feat. ...)", and "One Night/All Night |
+Generator", which is two songs on one release. The agent and its answers didn't change.
 
 ## Next steps
 
-1. Read the logs of every rollout it got wrong and look for a pattern.
-2. Fix the most common mistake, run again, and add a row to the table.
-3. Collect more per rollout: videos, DJ premieres, label status.
+1. Let the agent name the songs on a release, so a double single counts in full.
+2. Drop the tracklist tool, or find an album where it helps.
+3. Score 10 albums it hasn't seen, since these results shaped the scoring.
 
 ## Known limits
 
@@ -73,6 +87,8 @@ tokens too. Each answer lists its steps, searches and tokens under `cost`.
   confirm the page gives that date. Open the link before you rely on it.
 - Deezer dates can reflect a re-upload instead of the original release.
 - Scores on 10 rollouts are rough. One changed answer can move them a lot.
+- Most of the answer key comes from Wikipedia, which the agent can also find, so web
+  mode is partly tested on finding and reading the same page.
 
 ## Matching song titles (`clean()`), measured
 

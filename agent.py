@@ -185,7 +185,9 @@ def get_tracklist(seen, release_id):
 SAME_RECORDING = (r"radio edit|single version|album version|edit|explicit|clean|mono|stereo"
                   r"|bonus track|extended mix|original mix|(?:\d{4} )?remaster(?:ed)?(?: \d{4})?")
 _TAG = re.compile(rf"\s*(?:[(\[]\s*(?:{SAME_RECORDING})\s*[)\]]|\s-\s(?:{SAME_RECORDING})\s*$)")
-_CREDIT = re.compile(r"\s*[(\[]\s*(?:feat|ft|with)\b[^)\]]*[)\]]|\s(?:feat|ft)\.?\s.*$")
+_CREDIT = re.compile(r"\s*[(\[]\s*(?:feat|ft|with|starring)\b[^)\]]*[)\]]|\s(?:feat|ft)\.?\s.*$")
+
+_CREDIT_AFTER_TAG = re.compile(r"\s-\s(?:feat|ft|with|starring)\b[^)\]]*(?=[)\]])")  # (Radio Edit - feat. X)
 
 
 def clean(title):
@@ -198,6 +200,7 @@ def clean(title):
     t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode()  # Café -> Cafe
     t = t.lower().replace("&", " and ")
     t = re.sub(r"\bpt\.?\s*(\d)", r"part \1", t)        # Pt. 2 -> part 2
+    t = _CREDIT_AFTER_TAG.sub("", t)
     t = _CREDIT.sub("", t)                                  # (feat. X), (with X), ft. X
     prev = None
     while prev != t:                                        # strip stacked tags: [Radio Edit] (Explicit)

@@ -1,0 +1,21 @@
+{
+  "album": {
+    "id": 820131441,
+    "title": "Honey",
+    "type": "album",
+    "date": "2024-10-04"
+  },
+  "singles": [],
+  "stats": {
+    "singles": 0,
+    "days_between_singles": [],
+    "days_first_single_to_album": null,
+    "days_last_single_to_album": null
+  },
+  "notes": "An empty single list does NOT mean the album had no singles. Deezer's release list for Caribou (ID 3892, not marked truncated) shows no original pre-album singles for Honey (2024-10-04). The only related pre-album item is \"Broke My Heart Remixes\" (ID 820136011, 2024-07-11), excluded as a remix release, though it suggests \"Broke My Heart\" was promoted as a single. From background knowledge, not verified here, \"Honey\", \"Broke My Heart\", \"Volume\" and \"Come Find Me\" were likely campaign singles; they have no IDs in these results. The other artist named Caribou (ID 259472262) has only two releases with unrelated titles.",
+  "cost": {
+    "steps": 4,
+    "searches": 0,
+    "tokens": 6945
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "album": {
+    "id": 587470352,
+    "title": "I Hear You",
+    "type": "album",
+    "date": "2024-06-07"
+  },
+  "singles": [
+    {
+      "id": 445536515,
+      "title": "(It Goes Like) Nanana (Edit)",
+      "type": "single",
+      "date": "2023-06-15",
+      "source": "deezer"
+    },
+    {
+      "id": 501444821,
+      "title": "I Believe In Love Again",
+      "type": "single",
+      "date": "2023-11-08",
+      "source": "deezer"
+    },
+    {
+      "id": 559707902,
+      "title": "1+1=11",
+      "type": "single",
+      "date": "2024-04-04",
+      "source": "deezer"
+    },
+    {
+      "id": 577171331,
+      "title": "Lobster Telephone (Edit)",
+      "type": "single",
+      "date": "2024-05-16",
+      "source": "deezer"
+    }
+  ],
+  "stats": {
+    "singles": 4,
+    "days_between_singles": [
+      146,
+      148,
+      42
+    ],
+    "days_first_single_to_album": 358,
+    "days_last_single_to_album": 22
+  },
+  "notes": "Album: the original 2024-06-07 edition, not the September Bonus Tracks Edition. Singles: Nanana, I Believe In Love Again, 1+1=11 and Lobster Telephone. Nanana is counted once, using the June 2023 Edit rather than the September 2023 release. \"I Go\" (2021-07-09) is excluded as an earlier standalone single, although from background knowledge I believe it is on the album tracklist; this is a judgement call. The lookup tool shows no tracklists or campaign information, so the choice of singles rests on release dates, titles and background knowledge.",
+  "cost": {
+    "steps": 3,
+    "searches": 0,
+    "tokens": 5159
+  }
+}

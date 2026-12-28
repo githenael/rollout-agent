@@ -1,0 +1,21 @@
+{
+  "album": {
+    "id": 820131441,
+    "title": "Honey",
+    "type": "album",
+    "date": "2024-10-04"
+  },
+  "singles": [],
+  "stats": {
+    "singles": 0,
+    "days_between_singles": [],
+    "days_first_single_to_album": null,
+    "days_last_single_to_album": null
+  },
+  "notes": "The empty single list does not mean there were no singles. Deezer's release list for Caribou (artist 3892) has no original pre-release single for Honey. The only related pre-album release is 'Broke My Heart Remixes' (820136011, 2024-07-11), which includes the original 'Broke My Heart' with two remixes. It was left out as a remix release, but it suggests 'Broke My Heart' was a campaign single. From background knowledge, not verified here, 'Honey', 'Broke My Heart', 'Volume' and 'Come Find Me' were probably released ahead of the album. 'You Can Do It' (2021) is not on the album and is excluded. The other 'Caribou' artist (259472262) has only unrelated singles.",
+  "cost": {
+    "steps": 5,
+    "searches": 0,
+    "tokens": 11312
+  }
+}
