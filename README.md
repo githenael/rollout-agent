@@ -87,8 +87,8 @@ python timeline.py "Artist" "Album"                      # anywhere on the web
 python timeline.py "Artist" "Album" --mode press         # only the music press listed in PRESS
 ```
 
-**What code checks:** the page was really opened, the quoted words are on it, and nothing is
-dated after the album. Anything that fails goes back to the model to fix. After two tries,
+**What code checks:** the page was really opened, the quoted words are on it, the quote names
+the song, city or show it's about, and nothing is dated after the album. Anything that fails goes back to the model to fix. After two tries,
 entries that still fail are dropped. If the page doesn't show the date, the entry is marked
 "check the date".
 
@@ -121,6 +121,8 @@ keep the first 90 characters of each quote.
 - **Short campaigns come back nearly complete.** USB002, with a new city or song almost every
   week for ten weeks, is where it falls short. Neither mode found Toronto or Chicago in November.
 - **Together they found 36 of 41.** Each caught things the other missed.
+
+**These scores are from before quotes had to name the event.** That rule hasn't been scored yet.
 
 **The key and scorer were fixed after the run.** The first scores were 30 (web) and 33 (press).
 The key had USB002's announcement on September 30, the date of an article. It was September 25.
