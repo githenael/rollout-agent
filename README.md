@@ -75,6 +75,39 @@ recall for baseline and tracklist, and 92% and 90% for web. Two right answers ha
 marked wrong: "Get Lucky (Radio Edit - feat. ...)", and "One Night/All Night |
 Generator", which is two songs on one release. The agent and its answers didn't change.
 
+## Timeline: the whole campaign, not just the singles
+
+`timeline.py` builds a dated timeline: announcements, singles, videos, previews at shows,
+tour news, interviews and social posts that got covered. It searches, opens articles, and
+must back every entry with words copied from a page it opened.
+
+```
+python test_timeline.py                                  # no key needed
+python timeline.py "Artist" "Album"                      # anywhere on the web
+python timeline.py "Artist" "Album" --mode press         # only the music press listed in PRESS
+```
+
+**What code checks:** the page was really opened, the quoted words are on it, and nothing is
+dated after the album. Anything that fails goes back to the model to fix. After two tries,
+entries that still fail are dropped. If the page doesn't show the date, the entry is marked
+"check the date".
+
+**What it doesn't check:** that the quote means what the entry says. Read the quote.
+
+`timeline_truth.csv` is the answer key: 41 events across three rollouts, written before
+the agent ran on them. To score both versions:
+
+```
+python timeline.py --truth timeline_truth.csv
+python timeline.py --truth timeline_truth.csv --mode press
+python timeline.py --score
+```
+
+Each entry can match only one event in the key, within three days. Entries that aren't in the
+key are listed to read, since the key can't hold every interview or post. No results yet.
+
+Instagram, X and YouTube aren't read directly. Posts only show up if an article covered them.
+
 ## Next steps
 
 1. Let the agent name the songs on a release, so a double single counts in full.
