@@ -20,6 +20,8 @@ from pathlib import Path
 import anthropic
 
 import server as s
+from test_youtube import PretendYouTube
+from youtube import YouTube, link
 
 CODE = secrets.token_urlsafe(18)  # new every time, so no real server can share it
 PAGE = "https://www.thefader.com/2024/03/01/test-album"
@@ -58,6 +60,19 @@ def submit(events):
 FIRST = [*search(1, "Test Artist Test Album announcement"), *fetch(1, "https://pitchfork.com/blocked", None), *fetch(2, PAGE, TEXT), submit(BAD)]
 
 
+def look(n, name, **given):
+    return {"type": "tool_use", "id": f"toolu_y{n}", "name": name, "input": given}
+
+
+# Finds the channel and lists its uploads, then dates a video a week wrong and has to fix it.
+VIDEO = {"date": "2024-03-01", "kind": "video", "what": "The Nasty video came out", "about": "Nasty",
+         "source_url": link("aaaaaaaaaa1"), "quote": "Nasty"}
+WATCHED = [[look(1, "find_youtube_channels", query="Test Artist")],
+           [look(2, "list_youtube_videos", channel_id="UCreal", start="2024-01-01", end="2024-06-30")],
+           [{**submit([{**VIDEO, "date": "2024-04-02"}]), "input": {**submit([VIDEO])["input"], "album_date": "2024-06-01"}}],
+           [{**submit([]), "input": {**submit([{**VIDEO, "date": "2024-04-12"}])["input"], "album_date": "2024-06-01"}}]]
+
+
 class PretendAPI(BaseHTTPRequestHandler):
     """Streams scripted replies in the API's own format. The second reply depends on the first being sent back intact."""
     pause, mood, seen = 0.0, "good", []
@@ -73,7 +88,10 @@ class PretendAPI(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
             return
-        blocks = FIRST if len(request["messages"]) == 1 else [submit(GOOD)]
+        turn = len(request["messages"]) // 2
+        blocks = FIRST if turn == 0 else [submit(GOOD)]
+        if PretendAPI.mood == "youtube":
+            blocks = WATCHED[turn]
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
@@ -133,7 +151,7 @@ def break_in():
     api = background(ThreadingHTTPServer(("127.0.0.1", 0), PretendAPI))
     with tempfile.TemporaryDirectory() as tmp:
         data = Path(tmp) / "data"
-        env = {**os.environ, "PASSCODE": CODE, "ANTHROPIC_API_KEY": "secret-key-" + CODE[::-1], "PORT": "8011", "DATA_DIR": str(data),
+        env = {**os.environ, "PASSCODE": CODE, "ANTHROPIC_API_KEY": "secret-key-" + CODE[::-1], "YOUTUBE_API_KEY": "youtube-" + CODE[::-1], "PORT": "8011", "DATA_DIR": str(data),
                "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{api}", "DAILY_RUNS": "50"}
         with open(Path(tmp) / "log.txt", "wb") as log:
             process = subprocess.Popen([sys.executable, "server.py", "--online"], cwd=Path(__file__).parent, env=env, stdout=log, stderr=log)
@@ -294,6 +312,38 @@ def main():
             assert ask(port, "/api/run", go, **headers)[0] == 403, headers
         assert ask(port, "/api/run", go, Origin=f"http://127.0.0.1:{port}")[0] == 200
         assert finish(port)["state"] == "done"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        # The same with YouTube switched on.
+        PretendAPI.mood, start = "youtube", len(PretendAPI.seen)
+        videos = background(ThreadingHTTPServer(("127.0.0.1", 0), PretendYouTube))
+        port = background(s.serve(s.Runs(tmp, client, youtube=YouTube("yt-" + CODE, f"http://127.0.0.1:{videos}/")), False, 0))
+        ask(port, "/api/run", go)
+        job = finish(port)
+        assert job["state"] == "done" and [x["text"] for x in job["steps"]] == [
+            "Looked for Test Artist on YouTube", "Checked 2 YouTube videos by Tinashe", "Writing the timeline",
+            "Some entries didn't match their page, so they went back to be fixed", "Writing the timeline"], job
+        stop = next(a for a in ask(port, "/api/albums")[1] if a["id"] == "test-artist-test-album")["stops"][0]
+        assert (stop["name"], stop["date"], stop["sources"][0]["dated"]) == ("Nasty video", "2024-04-12", True)
+        path = Path(tmp) / "web" / "test-artist-test-album.json"
+        assert json.loads(path.read_text())["youtube_checked"]
+        everything = [json.dumps(PretendAPI.seen[start:]), *(p.read_text() for p in Path(tmp).rglob("*") if p.is_file())]
+        assert all("yt-" + CODE not in x for x in everything) and "went up on 2024-04-12" in everything[0]
+        assert all(r["cache_control"] == {"type": "ephemeral"} and len(r["tools"]) == 5 for r in PretendAPI.seen[start:])
+        path.unlink()
+
+        # If YouTube is down, the run carries on without it.
+        WATCHED[2:] = [[*FIRST[:-1], submit(GOOD)]]
+        PretendYouTube.status = 500
+        ask(port, "/api/run", go)
+        assert finish(port)["state"] == "done" and "youtube_checked" not in json.loads(path.read_text())
+        PretendYouTube.status = 200
+
+        # Press runs only read the press.
+        PretendAPI.mood, start = "good", len(PretendAPI.seen)
+        ask(port, "/api/run", {**go, "album": "Press", "mode": "press"})
+        finish(port)
+        assert len(PretendAPI.seen[start]["tools"]) == 3
 
     break_in()
 

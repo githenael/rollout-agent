@@ -23,6 +23,7 @@ from timeline import MODES, pair_up, parse, plain
 LINES = {"announcement": "news", "single": "music", "video": "music", "album": "album", "show": "live",
          "press": "press", "social": "press", "other": "press"}
 OUTLETS = {
+    "youtube.com": "YouTube",
     "uproxx.com": "Uproxx", "ra.co": "Resident Advisor", "djmag.com": "DJ Mag",
     "thelineofbestfit.com": "The Line of Best Fit", "clashmusic.com": "Clash", "nme.com": "NME",
     "consequence.net": "Consequence", "ca.billboard.com": "Billboard Canada", "hypebeast.com": "Hypebeast",

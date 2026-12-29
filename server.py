@@ -5,6 +5,7 @@
 
 Settings, all from the environment:
     ANTHROPIC_API_KEY   needed to start runs. It stays here and is never sent to the page
+    YOUTUBE_API_KEY     optional. Adds exact upload dates from YouTube to web runs
     PASSCODE            needed with --online, at least 12 characters
     DAILY_RUNS          most runs in any 24 hours, 5 unless set
     DATA_DIR            where finished maps are saved, timelines/ unless set
@@ -25,7 +26,8 @@ from pathlib import Path
 
 from agent import HERE, slug
 from build_web import build, outlet
-from timeline import MODES, opened, run
+from timeline import MODES, on_page, opened, run
+from youtube import YouTube, refresh
 
 SHIPPED = HERE / "results" / "timeline"
 DAY = 24 * 60 * 60
@@ -79,8 +81,8 @@ def fingerprint(text):
 class Runs:
     """Starts runs, one at a time, and keeps track of what the current one is doing."""
 
-    def __init__(self, data, client, passcode="", daily=5):
-        self.data, self.client, self.daily = Path(data), client, daily
+    def __init__(self, data, client, passcode="", daily=5, youtube=None):
+        self.data, self.client, self.daily, self.youtube = Path(data), client, daily, youtube
         self.passcode = passcode and fingerprint(passcode)  # the passcode itself isn't kept
         self.lock, self.door = threading.Lock(), threading.Lock()
         self.wrong = []
@@ -175,7 +177,8 @@ class Runs:
                 raise Stopped("You stopped this run.")
             if time.time() - job["started"] > MAX_MINUTES * 60:
                 raise Stopped(f"This run passed {MAX_MINUTES} minutes, so it was stopped.")
-            if event.type == "content_block_start" and event.content_block.type == "tool_use":
+            if event.type == "content_block_start" and event.content_block.type == "tool_use" \
+                    and event.content_block.name == "submit_timeline":
                 note("write", "Writing the timeline")
             if event.type != "content_block_stop":
                 return
@@ -198,7 +201,12 @@ class Runs:
                     f.flush()
                     if "rejected" in event:
                         note("fix", "Some entries didn't match their page, so they went back to be fixed")
-                answer = run(self.client, job["artist"], job["album"], log, mode, watch)
+                    if "youtube" in event:
+                        note("videos", event["youtube"])
+                    if "youtube_error" in event:
+                        note("videos", "YouTube couldn't be checked")
+                answer = run(self.client, job["artist"], job["album"], log, mode, watch,
+                             self.youtube if mode == "web" else None)
             # Written beside the final name first, so a half-written map is never shown.
             part = path.with_suffix(".part")
             part.write_text(json.dumps(answer, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -302,6 +310,16 @@ def serve(runs, online, port):
     return ThreadingHTTPServer((host, port), partial(Handler, runs=runs, online=online))
 
 
+def keep_fresh(runs):
+    """YouTube's data has to be checked again within 30 days, so look once a day."""
+    while True:
+        try:
+            refresh(runs.data, runs.youtube, on_page)
+        except Exception as error:
+            print(f"refresh failed: {type(error).__name__}: {error}", file=sys.stderr, flush=True)
+        time.sleep(DAY)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--online", action="store_true", help="accept visitors. Needs PASSCODE")
@@ -312,6 +330,8 @@ def main():
         passcode = ""
     if online and len(passcode) < 12:
         sys.exit("Set PASSCODE to at least 12 characters before going online, or anyone could spend your API key.")
+    key = os.environ.pop("YOUTUBE_API_KEY", "").strip()
+    youtube = YouTube(key) if key else None
     client = None
     if os.environ.get("ANTHROPIC_API_KEY"):
         import anthropic
@@ -319,7 +339,8 @@ def main():
     else:
         print("ANTHROPIC_API_KEY isn't set, so this only shows finished maps.")
     port = int(os.environ.get("PORT", 8000))
-    runs = Runs(os.environ.get("DATA_DIR") or HERE / "timelines", client, passcode, int(os.environ.get("DAILY_RUNS", 5)))
+    runs = Runs(os.environ.get("DATA_DIR") or HERE / "timelines", client, passcode, int(os.environ.get("DAILY_RUNS", 5)), youtube)
+    threading.Thread(target=keep_fresh, args=(runs,), daemon=True).start()
     try:
         server = serve(runs, online, port)
     except OSError:

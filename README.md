@@ -122,6 +122,7 @@ To put it online, run `python server.py --online` with these set:
 |---|---|
 | `ANTHROPIC_API_KEY` | Pays for runs. It stays on the server and is never sent to the page |
 | `PASSCODE` | Needed to start a run, at least 12 characters. The server won't start online without it |
+| `YOUTUBE_API_KEY` | Optional. Adds the exact day each video and teaser went up. Lookups are free |
 | `DAILY_RUNS` | Most runs in any 24 hours, 5 unless set. Failed and stopped runs count too |
 | `DATA_DIR` | Where finished maps are saved. Point it at a disk that survives a redeploy |
 
@@ -200,7 +201,20 @@ The key had USB002's announcement on September 30, the date of an article. It wa
 The scorer also rejected a correct album announcement because the agent called it "social".
 The agent and its answers didn't change.
 
-Instagram, X and YouTube aren't read directly. Posts only show up if an article covered them.
+### Exact dates from YouTube
+
+Articles often cover a video a day or two late, or never. With a `YOUTUBE_API_KEY`, web runs in the browser also list
+the artist's uploads around the release, Shorts included. Each video counts as a page: the entry has
+to quote its title, and code checks its date is within a day of the upload.
+
+- `youtube.py` is all of it, and `python test_youtube.py` checks it without a key.
+- YouTube doesn't let its data be kept over 30 days without checking it again. The server does that
+  daily, and removes entries for videos that are gone.
+- `python timeline.py` never uses YouTube, so the saved answers and scores here don't either. How much
+  it helps hasn't been scored.
+- The agent picks the channel, and code can't tell whether it's the official one.
+
+Instagram, TikTok and X aren't read directly. Those posts only show up if an article covered them.
 
 ## Next steps
 
