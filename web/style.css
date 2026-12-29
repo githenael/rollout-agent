@@ -165,6 +165,7 @@ h1 { font-size: clamp(2.6rem, 6.5vw, 5rem); font-weight: 900; letter-spacing: -0
 [hidden] { display: none !important; }
 h1 { overflow-wrap: anywhere; }
 .empty { padding: 3rem 1.5rem; }
+.assumed { margin-bottom: 1rem; padding: 0.95rem 1.25rem 0.75rem; background: var(--amber); border-radius: 6px; max-width: none; }
 .notes { margin-top: 0.8rem; max-width: 46rem; }
 .notes summary { cursor: pointer; font-weight: 700; }
 .notes p { margin-top: 0.4rem; white-space: pre-line; }

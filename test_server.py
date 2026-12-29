@@ -226,13 +226,13 @@ def main():
             s.serve(s.Runs(tmp, client, CODE), True, 8010).serve_forever()
 
     with tempfile.TemporaryDirectory() as tmp:
-        runs = s.Runs(tmp, client, CODE, daily=3)
+        runs = s.Runs(tmp, client, CODE, daily=4)
         port = background(s.serve(runs, True, 0))
         go = {"artist": "test artist", "album": "test  album", "mode": "web", "code": CODE}
 
         # Looking is open to anyone, and shows nothing secret.
         code, status = ask(port, "/api/status")
-        assert code == 200 and status == {"can_run": True, "needs_code": True, "left": 3, "daily": 3, "job": None}
+        assert code == 200 and status == {"can_run": True, "needs_code": True, "left": 4, "daily": 4, "job": None}
         assert len(ask(port, "/api/albums")[1]) == 3
         # Starting isn't.
         assert ask(port, "/api/run", {**go, "code": "wrong"})[0] == 403
@@ -244,7 +244,7 @@ def main():
         assert ask(port, "/api/run", go, **{"Content-Type": "text/plain"})[0] == 415
         assert ask(port, "/api/run", {"x": "y" * 5000})[0] == 413
         assert ask(port, "/api/run", [1])[0] == 400
-        assert not PretendAPI.seen and ask(port, "/api/status")[1]["left"] == 3  # none of that cost anything
+        assert not PretendAPI.seen and ask(port, "/api/status")[1]["left"] == 4  # none of that cost anything
         # Albums that are already mapped are free.
         assert ask(port, "/api/run", {**go, "artist": "TINASHE", "album": "popstar"})[1] == {"saved": "popstar"}
 
@@ -262,6 +262,14 @@ def main():
         assert new["checked"] is False and new["album"] == "Test Album" and new["notes"] == "Couldn't find a video."
         assert [x["name"] for x in new["stops"]] == ["Album announced", "Hidden", "Test Album"]
         assert ask(port, "/api/run", go)[1] == {"saved": "test-artist-test-album"}
+        assert new["assumption"] == ""
+
+        # Asking for something else, like a song, gets the album it's on, and the map says so.
+        ask(port, "/api/run", {**go, "album": "Hidden"})
+        finish(port)
+        guess = next(a for a in ask(port, "/api/albums")[1] if a["id"] == "test-artist-hidden")
+        assert guess["assumption"] == "You asked for “Hidden”. This map covers Test Album."
+        (Path(tmp) / "web" / "test-artist-hidden.json").unlink()
 
         # Stopping, failing, and the limit. Both still count, since both can cost money.
         PretendAPI.pause = 0.3
@@ -275,7 +283,7 @@ def main():
         assert ask(port, "/api/run", {**go, "album": "Four"})[0] == 429
         assert len(ask(port, "/api/albums")[1]) == 4  # neither left a half-made map
         # The limit and the maps survive a restart.
-        again = s.Runs(tmp, client, CODE, daily=3)
+        again = s.Runs(tmp, client, CODE, daily=4)
         assert again.status()["left"] == 0 and len(again.albums()) == 4
 
     with tempfile.TemporaryDirectory() as tmp:

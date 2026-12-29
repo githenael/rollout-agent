@@ -46,6 +46,8 @@ function open(id) {
     album.checked === false && '<b>Not checked:</b> this map hasn’t been scored against an answer key, so expect gaps.',
     missed && `<b>Gray stops:</b> the agent missed these. They come from the answer key it was scored against.`,
   ].filter(Boolean).join(' ');
+  $('assumed').hidden = !album.assumption;
+  $('assumed').innerHTML = `<b>The agent’s guess:</b> ${esc(album.assumption || '')}`;
   $('notes').hidden = !album.notes;
   $('notes').open = false;
   $('notes').lastElementChild.textContent = album.notes || '';
