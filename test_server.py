@@ -70,7 +70,7 @@ VIDEO = {"date": "2024-03-01", "kind": "video", "what": "The Nasty video came ou
 WATCHED = [[look(1, "find_youtube_channels", query="Test Artist")],
            [look(2, "list_youtube_videos", channel_id="UCreal", start="2024-01-01", end="2024-06-30")],
            [{**submit([{**VIDEO, "date": "2024-04-02"}]), "input": {**submit([VIDEO])["input"], "album_date": "2024-06-01"}}],
-           [{**submit([]), "input": {**submit([{**VIDEO, "date": "2024-04-12"}])["input"], "album_date": "2024-06-01"}}]]
+           [{**submit([]), "input": {**submit([{**VIDEO, "date": "2024-04-12"}])["input"], "album_date": "2024-06-01"}}], [submit([])]]
 
 
 class PretendAPI(BaseHTTPRequestHandler):
@@ -272,9 +272,9 @@ def main():
         assert ask(port, "/api/run", {**go, "album": "Other"})[0] == 409
         job = finish(port)
         assert job["state"] == "done", job
-        assert [x["kind"] for x in job["steps"]] == ["search", "shut", "read", "write", "fix", "write"], job["steps"]
+        assert [x["kind"] for x in job["steps"]] == ["search", "shut", "read", "write", "fix", "write", "again", "write"], job["steps"]
         assert job["steps"][2]["outlet"] == "The Fader" and job["steps"][2]["text"] == "Test Artist Announces Test Album"
-        sent = PretendAPI.seen[-1]["messages"]
+        sent = PretendAPI.seen[-2]["messages"]
         assert "aren't on the page" in json.dumps(sent[2]) and sent[1]["content"][0]["input"] == {"query": "Test Artist Test Album announcement"}
         new = next(a for a in ask(port, "/api/albums")[1] if a["id"] == "test-artist-test-album")
         assert new["checked"] is False and new["album"] == "Test Album" and new["notes"] == "Couldn't find a video."
@@ -322,7 +322,8 @@ def main():
         job = finish(port)
         assert job["state"] == "done" and [x["text"] for x in job["steps"]] == [
             "Looked for Test Artist on YouTube", "Checked 2 YouTube videos by Tinashe", "Writing the timeline",
-            "Some entries didn't match their page, so they went back to be fixed", "Writing the timeline"], job
+            "Some entries didn't match their page, so they went back to be fixed", "Writing the timeline",
+            "Looking again at April 13, 2024 to May 31, 2024, which came up empty", "Writing the timeline"], job
         stop = next(a for a in ask(port, "/api/albums")[1] if a["id"] == "test-artist-test-album")["stops"][0]
         assert (stop["name"], stop["date"], stop["sources"][0]["dated"]) == ("Nasty video", "2024-04-12", True)
         path = Path(tmp) / "web" / "test-artist-test-album.json"
@@ -333,7 +334,7 @@ def main():
         path.unlink()
 
         # If YouTube is down, the run carries on without it.
-        WATCHED[2:] = [[*FIRST[:-1], submit(GOOD)]]
+        WATCHED[2:] = [[*FIRST[:-1], submit(GOOD)], [submit([])]]
         PretendYouTube.status = 500
         ask(port, "/api/run", go)
         assert finish(port)["state"] == "done" and "youtube_checked" not in json.loads(path.read_text())
