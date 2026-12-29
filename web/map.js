@@ -43,6 +43,7 @@ function open(id) {
   const vague = stops.some(s => s.date.length === 7 && s.line !== 'album');
   $('key').innerHTML = [
     vague && '<b>Dashed stops:</b> the articles give the month but not the day.',
+    stops.some(s => s.kind === 'teaser') && '<b>Small dots:</b> teasers for something about to come out.',
     album.checked === false && '<b>Not checked:</b> this map hasn’t been scored against an answer key, so expect gaps.',
     missed && `<b>Gray stops:</b> the agent missed these. They come from the answer key it was scored against.`,
   ].filter(Boolean).join(' ');
@@ -93,7 +94,7 @@ function summary() {
   const out = time(album.date);
   const ago = t => { const d = Math.round((out - t) / DAY); return d < 21 ? plural(d, 'day') : plural(Math.round(d / 7), 'week'); };
   const song = stops.find(s => s.kind === 'single' && !s.missed);
-  const news = stops.find(s => s.kind === 'announcement' && /announced$/i.test(s.name));
+  const news = stops.find(s => s.reveal);
   let text = `${album.artist} released it on ${longDate(album.date)}.`;
   if (song && news) {
     text += song.at < news.at
@@ -114,10 +115,12 @@ function width(text, size = 15.5, weight = 800) {
 }
 
 // Keep stops on a line at least `gap` apart, moving each group as little as possible.
+// The gap can differ: gap[i] is the room needed between a stop and the one before it.
 function spread(points, gap, max) {
-  const blocks = [];
+  const blocks = [], off = [];
+  points.forEach((x, i) => { off.push(i ? off[i - 1] + (gap[i] ?? gap) : 0); });
   points.forEach((x, i) => {
-    const free = Math.min(x, max - gap * (points.length - 1 - i)) - i * gap;
+    const free = Math.min(x, max - (off.at(-1) - off[i])) - off[i];
     blocks.push({ sum: free, n: 1 });
     while (blocks.length > 1 && blocks.at(-2).sum / blocks.at(-2).n > blocks.at(-1).sum / blocks.at(-1).n) {
       const last = blocks.pop();
@@ -126,8 +129,39 @@ function spread(points, gap, max) {
     }
   });
   let i = 0;
-  return blocks.flatMap(b => Array.from({ length: b.n }, () => b.sum / b.n + gap * i++));
+  return blocks.flatMap(b => Array.from({ length: b.n }, () => b.sum / b.n + off[i++]));
 }
+
+// Places the stops of one line. Names go above it, and below when the one above has no room, so
+// crowded stops can sit close together and stay near their real dates.
+function settle(list, x, right, GAP) {
+  const same = (a, b) => a.kind === 'teaser' && b?.kind === 'teaser' && plain(a.about) === plain(b.about);
+  list.forEach((s, i) => {
+    s.small = s.kind === 'teaser';
+    s.follows = same(s, list[i - 1]);                  // a run of teasers for one song shares a name
+    let n = 1;
+    if (!s.follows) while (list[i + n] && same(s, list[i + n])) n++;
+    s.tag = s.follows ? '' : n > 1 ? `${s.about} teasers (${n})` : s.name;
+    s.reach = s.tag ? width(s.tag) * Math.SQRT1_2 + 16 : 0;
+  });
+  const gaps = list.map((s, i) => !i ? 0 : s.follows ? 14 : s.small || list[i - 1].small ? 18 : 21);
+  for (let tries = 0; tries < 60; tries++) {
+    const spots = spread(list.map(s => x(s.at)), gaps, right - 32);
+    let over = -Infinity, under = -Infinity, tight = 0;
+    list.forEach((s, i) => {
+      s.x = spots[i];
+      if (!s.tag) return;
+      const fits = s.x + s.reach <= right - 16;        // or it would run into release day
+      s.under = !fits || s.x - over < GAP && s.x - under >= GAP;
+      const near = s.x - (s.under ? under : over);
+      if (near < GAP - 0.01 && !tight) tight = i;
+      if (s.under) under = s.x; else over = s.x;
+    });
+    if (!tight) break;
+    gaps[tight] += 2;
+  }
+}
+const plain = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 function drawAcross() {
   const title = album.album.length > 22 ? album.album.slice(0, 21).trimEnd() + '…' : album.album;
@@ -144,15 +178,12 @@ function drawAcross() {
   }
   for (const row of rows) {
     const before = row.stops.filter(s => s.at < end), onDay = row.stops.filter(s => s.at >= end);
-    const spots = spread(before.map(s => x(s.at)), GAP, right - 40);
-    before.forEach((s, i) => { s.x = spots[i]; });
-    onDay.forEach(s => { s.x = right; });
+    settle(before, x, right, GAP);
+    onDay.forEach(s => { s.x = right; s.tag = s.name; s.under = true; s.reach = width(s.name) * SLOPE + 31; });
     row.up = 0; row.down = 0;
     for (const s of row.stops) {
-      const reach = width(s.name) * SLOPE + 16;
-      s.reach = reach + (s.x === right ? 15 : 0);
-      s.under = s.x + reach > right - 16;       // would run into release day, so hang it below instead
-      if (s.under) row.down = Math.max(row.down, reach + 12); else row.up = Math.max(row.up, reach + 12);
+      if (!s.tag) continue;
+      if (s.under) row.down = Math.max(row.down, s.reach + 12); else row.up = Math.max(row.up, s.reach + 12);
     }
     row.tagW = width(LINES[row.line], 15) + 22;
     row.tagX = row.stops[0].x - 26 - row.tagW;
@@ -167,7 +198,7 @@ function drawAcross() {
     if (!above) y += Math.max(row.up, 24);
     else {
       let d = Math.max(above.down, row.up, 40) + 24;
-      const under = above.stops.filter(s => s.under), over = row.stops.filter(s => !s.under);
+      const under = above.stops.filter(s => s.tag && s.under), over = row.stops.filter(s => s.tag && !s.under);
       while (under.some(u => over.some(v => meet(u, v, d)))) d += 2;
       y += d;
     }
@@ -175,13 +206,14 @@ function drawAcross() {
   });
   const bottom = y + Math.max(rows.at(-1).down, 30) + 16, H = bottom + 8;
 
-  let svg = '', said = -Infinity;
+  let svg = '', clear = -Infinity;
   for (let d = new Date(start); ;) {
     d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
     if (+d >= end) break;
-    if (x(+d) - said > 92) {               // long campaigns only mark every second or third month
-      said = x(+d);
-      svg += `<line class="month-line" x1="${said}" x2="${said}" y1="0" y2="${H}"/><text class="month" x="${said + 8}" y="26">${MONTHS[d.getUTCMonth()]}</text>`;
+    const said = x(+d), name = MONTHS[d.getUTCMonth()];
+    if (said > clear) {                    // long campaigns only mark every second or third month
+      clear = said + width(name, 15, 700) + 14;
+      svg += `<line class="month-line" x1="${said}" x2="${said}" y1="0" y2="${H}"/><text class="month" x="${said + 8}" y="26">${name}</text>`;
     }
   }
   const first = new Date(start), next = Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 1);
@@ -192,7 +224,7 @@ function drawAcross() {
   // through labels. With no such point, both start a little earlier, left of the labels.
   // From the bottom up, so a line that moves is settled before its own branch is placed.
   for (let i = rows.length - 1; i > 0; i--) {
-    const row = rows[i], above = rows[i - 1], under = above.stops.filter(s => s.under);
+    const row = rows[i], above = rows[i - 1], under = above.stops.filter(s => s.tag && s.under);
     const clear = from => under.every(s => from < s.x - s.reach - 12 || from > s.x + 14);
     const low = Math.max(row.tagX, above.tagX) + 10, high = row.tagX + row.tagW - 10;
     row.from = low > high ? undefined : [0.5, 0.3, 0.15, 0, 0.7, 0.85, 1].map(part => low + (high - low) * part).find(clear);
@@ -229,18 +261,18 @@ function drawAcross() {
     };
     row.stops.forEach(s => {
       if (group.length && s.x - group.at(-1).x > GAP + 0.5) close();
-      if (s.missed) { close(); return; }
+      if (s.missed || s.small) { close(); return; }
       group.push(s);
     });
     close();
     for (const s of row.stops) {
-      const w = width(s.name), away = s.x === right ? 30 : 15;
+      const w = width(s.tag), away = s.x === right ? 30 : 15;
       const [tx, ty] = s.under ? [s.x - away, row.y + away + 6] : [s.x + 4, row.y - 17];
-      const names = ['dot', s.missed && 'missed', s.date.length === 7 && 'vague'].filter(Boolean).join(' ');
+      const names = ['dot', s.missed && 'missed', s.small && 'small', s.date.length === 7 && 'vague'].filter(Boolean).join(' ');
       svg += `<g class="${names}" data-i="${s.i}" role="button" tabindex="0" aria-label="${esc(s.name)}, ${longDate(s.date)}${s.missed ? ', missed by the agent' : ''}">
-        <circle class="hit" cx="${s.x}" cy="${row.y}" r="13"/><circle class="gap" cx="${s.x}" cy="${row.y}" r="10.5"/><circle class="ring" cx="${s.x}" cy="${row.y}" r="8.5"/>
-        <g transform="translate(${tx} ${ty}) rotate(-45)"><rect class="flag" x="${s.under ? -w - 6 : -6}" y="-15" width="${w + 12}" height="21" rx="2"/>
-        <text${s.under ? ' text-anchor="end"' : ''}>${esc(s.name)}</text></g></g>`;
+        <circle class="hit" cx="${s.x}" cy="${row.y}" r="${s.small ? 7 : 13}"/><circle class="gap" cx="${s.x}" cy="${row.y}" r="10.5"/><circle class="ring" cx="${s.x}" cy="${row.y}" r="${s.small ? 5.5 : 8.5}"/>
+        ${s.tag && `<g transform="translate(${tx} ${ty}) rotate(-45)"><rect class="flag" x="${s.under ? -w - 6 : -6}" y="-15" width="${w + 12}" height="21" rx="2"/>
+        <text${s.under ? ' text-anchor="end"' : ''}>${esc(s.tag)}</text></g>`}</g>`;
     }
   }
   $('map').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Map of ${stops.length} stops">${svg}</svg>`;
@@ -257,7 +289,7 @@ function drawDown() {
     const wait = i ? Math.min(46, (s.at - stops[i - 1].at) / DAY * 1.6) : 0;
     if (now !== month && s.line !== 'album') html += `<li class="m" style="margin:${wait}px 0 0;padding-left:6.4rem">${month = now}</li>`;
     else if (wait > 6) html += `<li aria-hidden="true" style="height:${wait}px"></li>`;
-    html += `<li class="${s.missed ? 'missed' : ''} ${s.line === 'album' ? 'last' : ''}" data-row="${i}"><button class="s" data-i="${i}" aria-expanded="${i === chosen}"><b>${esc(s.line === 'album' ? album.album + ' out' : s.name)}</b><em>${shortDate(s.line === 'album' ? album.date : s.date)}</em></button>${i === chosen ? `<div class="more"><p>${esc(s.what)}</p>${proof(s)}</div>` : ''}</li>`;
+    html += `<li class="${s.missed ? 'missed' : ''} ${s.kind === 'teaser' ? 'small' : ''} ${s.line === 'album' ? 'last' : ''}" data-row="${i}"><button class="s" data-i="${i}" aria-expanded="${i === chosen}"><b>${esc(s.line === 'album' ? album.album + ' out' : s.name)}</b><em>${shortDate(s.line === 'album' ? album.date : s.date)}</em></button>${i === chosen ? `<div class="more"><p>${esc(s.what)} ${lead(s)}</p>${proof(s)}</div>` : ''}</li>`;
   });
   $('map').innerHTML = `<div class="legend">${lines.map(l => `<span data-line="${l}">${LINES[l]}</span>`).join('')}</div><ol class="ride">${html}<svg aria-hidden="true"></svg></ol>`;
   trackDown(lines);
@@ -278,7 +310,7 @@ function trackDown(lines) {
   });
   for (const s of stops) {
     if (s.line === 'album') svg += `<rect class="end" x="${col(lines[0]) - 13}" y="${endY - 13}" width="${(lines.length - 1) * 19 + 26}" height="26" rx="13"/>`;
-    else svg += `<g class="dot ${s.missed ? 'missed' : ''} ${s.date.length === 7 ? 'vague' : ''}"${s.i === chosen ? ' aria-pressed="true"' : ''}><circle class="gap" cx="${col(s.line)}" cy="${at[s.i]}" r="9.6"/><circle class="ring" cx="${col(s.line)}" cy="${at[s.i]}" r="7.5"/></g>`;
+    else svg += `<g class="dot ${s.missed ? 'missed' : ''} ${s.kind === 'teaser' ? 'small' : ''} ${s.date.length === 7 ? 'vague' : ''}"${s.i === chosen ? ' aria-pressed="true"' : ''}><circle class="gap" cx="${col(s.line)}" cy="${at[s.i]}" r="9.6"/><circle class="ring" cx="${col(s.line)}" cy="${at[s.i]}" r="${s.kind === 'teaser' ? 4.5 : 7.5}"/></g>`;
   }
   ride.querySelector('svg').innerHTML = svg;
 }
@@ -289,11 +321,22 @@ function proof(s) {
   if (!s.sources.length) return '<div class="proof"><p>No article was quoted for this date, so check it.</p></div>';
   return `<div class="proof"><ul>${s.sources.map(src => {
     const a = album.articles[src.url];
-    const quote = src.quote ? `<blockquote><mark>${esc(src.quote.replace(/^["“]+|["”]+$/g, ''))}</mark></blockquote>` : '';
-    const link = `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(a.headline || `Read it on ${a.outlet}`)}</a>`;
+    const quote = src.quote ? `<blockquote><mark>${esc(src.quote.replace(/^["“]([^"“”]*)["”]$/, '$1'))}</mark></blockquote>` : '';
+    const link = `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(a.headline || `${a.outlet === 'YouTube' ? 'Watch' : 'Read'} it on ${a.outlet}`)}</a>`;
     return `<li><p class="outlet">${esc(a.outlet)}</p>${quote}<p>${link}</p></li>`;
   }).join('')}</ul>${s.missed ? '<p class="warn">The agent didn’t find this one.</p>'
     : s.sources.some(x => x.dated) ? '' : '<p class="warn">The page doesn’t show this date, so check it.</p>'}</div>`;
+}
+
+// How something was teased, from the teasers on the map.
+function lead(s) {
+  if (!s.about || !['single', 'video', 'teaser'].includes(s.kind)) return '';
+  const all = stops.filter(t => t.kind === 'teaser' && plain(t.about) === plain(s.about));
+  const out = stops.find(t => t.kind === 'single' && plain(t.about) === plain(s.about)) || stops.find(t => t.kind === 'video' && plain(t.about) === plain(s.about));
+  if (!out || !all.length || all.some(t => t.date.length === 7) || out.date.length === 7) return '';
+  const before = all.filter(t => t.at < out.at), days = t => plural(Math.round((out.at - t.at) / DAY), 'day');
+  if (s.kind === 'teaser') return s.at < out.at ? `${before.length > 1 ? `Teaser ${before.indexOf(s) + 1} of ${before.length}, ` : 'It went up '}${days(s)} before ${esc(out.about)} came out.` : '';
+  return s === out && before.length ? `It was teased ${before.length === 1 ? 'once' : before.length === 2 ? 'twice' : `${before.length} times`}, starting ${days(before[0])} earlier.` : '';
 }
 
 function showStop() {
@@ -302,7 +345,7 @@ function showStop() {
   if (!s) { $('stop').innerHTML = ''; return; }
   const date = s.line === 'album' ? album.date : s.date;
   $('stop').innerHTML = `<div class="stop-what${s.missed ? ' missed' : ''}" data-line="${s.line}"><p class="stop-date">${longDate(date)}</p>
-    <h2>${esc(s.name)}</h2>${s.what === s.name ? '' : `<p class="story">${esc(s.what)}</p>`}
+    <h2>${esc(s.name)}</h2>${s.what === s.name ? '' : `<p class="story">${esc(s.what)}</p>`}${lead(s) && `<p class="story">${lead(s)}</p>`}
     <div class="steps"><button data-step="-1"${chosen ? '' : ' disabled'}>Previous stop</button><button data-step="1"${chosen < stops.length - 1 ? '' : ' disabled'}>Next stop</button></div></div>${proof(s)}`;
 }
 

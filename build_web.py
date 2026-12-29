@@ -20,7 +20,7 @@ from urllib.parse import urlparse
 from agent import HERE, slug
 from timeline import MODES, pair_up, parse, plain
 
-LINES = {"announcement": "news", "single": "music", "video": "music", "album": "album", "show": "live",
+LINES = {"announcement": "news", "single": "music", "video": "music", "teaser": "music", "album": "album", "show": "live",
          "press": "press", "social": "press", "other": "press"}
 OUTLETS = {
     "youtube.com": "YouTube",
@@ -33,13 +33,15 @@ OUTLETS = {
     "grimygoods.com": "Grimy Goods", "sonymusic.ca": "Sony Music Canada", "kissfmdetroit.com": "KISS FM Detroit",
     "en.wikipedia.org": "Wikipedia", "thatgrapejuice.net": "That Grape Juice", "readdork.com": "Dork",
     "pitchfork.com": "Pitchfork", "rollingstone.com": "Rolling Stone", "billboard.com": "Billboard",
-    "mixmag.net": "Mixmag", "brooklynvegan.com": "BrooklynVegan",
+    "xxlmag.com": "XXL", "revolt.tv": "REVOLT", "rapstation.com": "RapStation", "theneedledrop.com": "The Needle Drop",
+    "hypebae.com": "Hypebae", "wikiwand.com": "Wikiwand", "gigwise.com": "Gigwise", "rollingstone.co.uk": "Rolling Stone UK",
+    "washingtonpost.com": "The Washington Post", "mixmag.net": "Mixmag", "brooklynvegan.com": "BrooklynVegan",
 }
 
 
 def outlet(url):
     host = urlparse(url).hostname.removeprefix("www.")
-    return OUTLETS.get(host, host)
+    return "Fan wiki" if host.endswith(".fandom.com") else OUTLETS.get(host, host)
 
 
 def tidy(name):
@@ -61,6 +63,14 @@ def assumed(run):
     return ""
 
 
+def readable(quote):
+    """The quote without the web page's own markup: [words](address) is just the words."""
+    quote = re.sub(r"\[([^\[\]]*)\]\((?:[^()\s]|\([^()\s]*\))*\)?", r"\1", quote)
+    quote = re.sub(r"\]\((?:[^()\s]|\([^()\s]*\))*\)?", "", quote)   # a link the quote began inside
+    quote = re.sub(r"\[([A-Z0-9][^\[\]]*)\]", r"\1", quote)               # or one that lost its address
+    return " ".join(re.sub(r"\*+", "", quote).split())
+
+
 def shorten(quote):
     """Saved answers keep only the first 90 characters. End those on a whole word."""
     return quote if len(quote) < 90 else quote.rsplit(" ", 1)[0].rstrip(",;:") + " …"
@@ -76,10 +86,10 @@ def merge(events):
     stops = []
     for e in events:
         source = {"url": e["source_url"], "quote": e["quote"], "dated": e["date_on_page"]}
-        same = next((s for s, mode in stops if mode != e["mode"] and s["name"] == e["name"]
+        same = next((s for s, mode in stops if mode != e["mode"] and s["same"] == e["same"]
                      and near(s["date"], e["date"])), None)
         if not same:
-            stops.append(({k: e[k] for k in ("name", "date", "line", "kind", "what")} | {"sources": [source]}, e["mode"]))
+            stops.append(({k: e[k] for k in ("name", "same", "date", "line", "kind", "what")} | ({"about": e["about"]} if "about" in e else {}) | {"sources": [source]}, e["mode"]))
             continue
         if source["url"] not in [s["url"] for s in same["sources"]]:
             same["sources"].append(source)
@@ -87,7 +97,7 @@ def merge(events):
             same.update(date=e["date"], what=e["what"])
         if same["kind"] == "social" and e["kind"] == "announcement":
             same.update(kind=e["kind"], line=e["line"])
-    return [s for s, _ in stops]
+    return [{k: v for k, v in s.items() if k != "same"} for s, _ in stops]
 
 
 def one_release(stops, date):
@@ -102,16 +112,47 @@ def one_release(stops, date):
                       "what": "The agent gave this date without quoting an article for it.", "sources": []})
 
 
+def kind_of(e):
+    """Older answers called teasers videos."""
+    return "teaser" if e["kind"] == "video" and re.search(r"\bteas(er|ed|es|ing)\b", e["what"], re.I) else e["kind"]
+
+
 def name_of(e, album):
-    """A short name for the map, from what the agent said the event is about."""
-    about = e.get("about") or e["what"]
-    if e["kind"] == "announcement" and plain(about) == plain(album):
+    """A short name for the map that says what kind of thing it is, so it doesn't take a click to find out."""
+    about, what, kind = e.get("about") or e["what"], e["what"], kind_of(e)
+    said, itself = what.lower(), plain(about) in (plain(album), "album")
+    if kind == "announcement" and itself:
         return "Album announced"
-    if e["kind"] == "video" and "video" not in about.lower():
-        about += " video"
-    if e["kind"] == "social" and "post" not in about.lower():
-        about += " post"  # so it isn't mistaken for the song it's about
-    return about if len(about) <= 26 else about[:25].rstrip() + "…"
+    if e.get("label"):
+        return cut(e["label"])
+    if re.fullmatch(r"[a-z\s]+", about) and kind != "single":
+        about = about[:1].upper() + about[1:]
+    has = plain(about).split()
+    if kind == "teaser":
+        name = f"{about} teaser"
+    elif kind == "video" and "video" not in has:
+        name = f"{about} " + ("lyric video" if "lyric video" in said else "official video" if "official video" in f"{said} {e.get('quote', '').lower()}" else "post" if "video" not in said and "post" in said else "video")
+    elif kind == "single" and "remix" in said and "remix" not in has:
+        guest = re.search(r"remix\b.*\b(?:featuring|with|by) ((?:[A-Z][\w.]*)(?:(?: and)? [A-Z][\w.]*)*)", what)
+        name = f"{about} remix" + (f": {guest[1]}" if guest else "")
+    elif kind == "announcement" and "tour" in said and "tour" not in has:
+        name = f"{about} tour announced" if "announc" in said else f"{about} tour"
+    elif kind == "announcement" and "announc" in said and "announced" not in has:
+        name = f"{about} announced"
+    elif kind == "show" and re.search(rf"\b(premiered|debuted|previewed|teased) {re.escape(about.lower())}", said):
+        name = f"{about} live debut"
+    elif kind == "social" and "post" not in has:
+        name = f"{about} post"  # so it isn't mistaken for the song it's about
+    elif kind in ("press", "other") and itself:
+        where = outlet(e["source_url"])
+        name = "Album stream" if "stream" in said else "Interview" if "interview" in said else f"{where} feature"
+    else:
+        name = about
+    return cut(name)
+
+
+def cut(name):
+    return name if len(name) <= 34 else name[:33].rstrip() + "…"
 
 
 def load(folder, names):
@@ -130,8 +171,10 @@ def load(folder, names):
                 if not e["source_url"].startswith(("https://", "http://")):
                     continue  # only ever link to a web page
                 line, _, name = given[i].rpartition(":") if by_hand else ("", "", name_of(e, run["album"]))
-                album["events"].append({**e, "name": name, "line": line or LINES[e["kind"]], "mode": mode,
-                                        "quote": e.get("quote") or shorten(e["quote_start"])})
+                kind = e["kind"] if by_hand else kind_of(e)
+                album["events"].append({**e, "name": name, "line": line or LINES[kind], "kind": kind, "mode": mode,
+                                        "same": name if by_hand else name_of({**e, "label": ""}, run["album"]),
+                                        "quote": readable(e["quote"]) if e.get("quote") else shorten(e["quote_start"])})
     return albums
 
 
@@ -154,6 +197,9 @@ def build(folder, more=None):
                               "what": row["event"], "missed": True,
                               "sources": [{"url": row["source"], "quote": "", "dated": True}]})
         stops.sort(key=lambda s: (parse(s["date"])[0 if len(s["date"]) == 10 else 1], s["line"] == "album"))
+        for s in stops:
+            if s["name"] in ("Album announced", f"{album['album']} announced"):
+                s["reveal"] = True
         headlines = {**album["headlines"], **names["headlines"]}
         articles = defaultdict(int)
         for s in stops:

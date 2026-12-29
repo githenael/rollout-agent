@@ -2,7 +2,7 @@
 'use strict';
 
 (() => {
-  const KINDS = { announcement: 'news', single: 'music', song: 'music', video: 'music', show: 'live', press: 'press', post: 'press' };
+  const KINDS = { announcement: 'news', single: 'music', song: 'music', video: 'music', teaser: 'music', show: 'live', press: 'press', post: 'press' };
   const EXAMPLE = `2027-01-15 announcement Album announced
 2027-01-22 single First song
 2027-02-12 single Second song
@@ -29,7 +29,7 @@
         if (album) throw new Error('Use only one album line.');
         album = { album: m[3], date: m[1] };
       } else if (KINDS[kind]) stops.push({ name: m[3], date: m[1], kind: kind === 'song' ? 'single' : kind, line: KINDS[kind], what: m[3], sources: [] });
-      else throw new Error(`Line ${i + 1}: use announcement, single, video, show, press, post or album.`);
+      else throw new Error(`Line ${i + 1}: use announcement, single, teaser, video, show, press, post or album.`);
     });
     if (!album) throw new Error('Add a line for the album’s release day, like: 2027-03-05 album Album name');
     const late = stops.find(s => s.date > album.date);
@@ -83,7 +83,7 @@
     for (const { a, all, at } of rows) all.forEach((s, i) => {
       if (only && s.line !== only) return;
       const [cx, cy] = at[i], on = picked && picked.album === a.id && picked.at === i;
-      svg += `<g class="mark${s.missed ? ' missed' : ''}" data-line="${s.line}" data-album="${esc(a.id)}" data-at="${i}" role="button" tabindex="0" aria-pressed="${!!on}" aria-label="${esc(s.name)}, ${when(s)}, ${esc(a.album)}"><circle class="hit" cx="${cx}" cy="${cy}" r="${size / 2}"/><circle class="ring" cx="${cx}" cy="${cy}" r="${r}"/></g>`;
+      svg += `<g class="mark${s.missed ? ' missed' : ''}" data-line="${s.line}" data-album="${esc(a.id)}" data-at="${i}" role="button" tabindex="0" aria-pressed="${!!on}" aria-label="${esc(s.name)}, ${when(s)}, ${esc(a.album)}"><circle class="hit" cx="${cx}" cy="${cy}" r="${size / 2}"/><circle class="ring" cx="${cx}" cy="${cy}" r="${s.kind === 'teaser' ? r - 2.5 : r}"/></g>`;
     });
     return `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${albums.length} rollouts lined up by release day">${svg}</svg>`;
   }
@@ -99,12 +99,12 @@
 
   function numbers(albums) {
     const cell = (s, a) => s ? (s.days > 0 ? `${s.date.length === 7 ? 'About ' : ''}${plural(s.days, 'day')} before` : 'Release day') : a.mine ? 'Not planned' : 'None found';
-    const head = ['Album announced', 'First song', 'Last song', 'Songs before release', 'Videos', 'Shows'];
+    const head = ['Album announced', 'First song', 'Last song', 'Songs before release', 'Teasers', 'Videos', 'Shows'];
     const body = albums.map(a => {
       const all = inAdvance(a), early = all.filter(s => s.days > 0), of = kind => early.filter(s => s.kind === kind);
-      const songs = of('single'), news = all.find(s => s.kind === 'announcement' && (/announced$/i.test(s.name) || a.mine));
+      const songs = of('single'), news = all.find(s => s.kind === 'announcement' && (s.reveal || a.mine));
       return `<tr${a.mine ? ' class="mine"' : ''}><th scope="row">${esc(a.album)}<span>${esc(a.artist)}</span></th>${
-        [cell(news, a), cell(songs[0], a), cell(songs.at(-1), a), songs.length, of('video').length, of('show').length].map(v => `<td>${v}</td>`).join('')}</tr>`;
+        [cell(news, a), cell(songs[0], a), cell(songs.at(-1), a), songs.length, of('teaser').length, of('video').length, of('show').length].map(v => `<td>${v}</td>`).join('')}</tr>`;
     }).join('');
     return `<div class="table"><table><thead><tr><th scope="col">Album</th>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
       <p class="key">These count what the agent found, so treat them as a minimum. Double singles can count as one song or two.</p>`;
@@ -114,7 +114,7 @@
     const has = !!saved.text;
     if (!editing) return `<button class="plain" id="plan-open">${has ? 'Change your plan' : 'Add your own rollout'}</button>`;
     return `<form class="ticket plan" id="plan"><label for="plan-text">Your rollout, one line each</label>
-      <p>Date, then announcement, single, video, show, press, post or album, then a name. It’s saved only in this browser and never sent anywhere.</p>
+      <p>Date, then announcement, single, teaser, video, show, press, post or album, then a name. It’s saved only in this browser and never sent anywhere.</p>
       <textarea id="plan-text" rows="8" spellcheck="false" placeholder="${esc(EXAMPLE)}">${esc(saved.draft ?? saved.text)}</textarea>
       <p class="problem" role="alert">${esc(problem)}</p>
       <div class="plan-do"><button class="go">Put it on the map</button>${has ? '<button type="button" class="plain" id="plan-gone">Remove it</button>' : ''}<button type="button" class="plain" id="plan-shut">Cancel</button></div></form>`;

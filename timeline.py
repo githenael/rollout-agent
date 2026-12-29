@@ -34,7 +34,7 @@ QUIET_DAYS = 21      # an empty stretch this long gets a second look
 MAX_QUIET = 2        # only the longest ones
 MORE_SEARCHES, MORE_PAGES = 2, 3  # for the second look
 PAGE_TOKENS = 5000  # about 3,500 words, so a long page can't use up the budget
-KINDS = ("announcement", "single", "video", "album", "show", "press", "social", "other")
+KINDS = ("announcement", "single", "video", "teaser", "album", "show", "press", "social", "other")
 PRESS = [
     "thefader.com", "complex.com", "pitchfork.com", "stereogum.com", "rollingstone.com",
     "billboard.com", "ra.co", "mixmag.net", "djmag.com", "thelineofbestfit.com",
@@ -46,7 +46,7 @@ MODES = ("web", "press")
 SYSTEM = """You research how artists rolled out albums, for a musician planning a release.
 
 Build a dated timeline of the campaign, from the first tease through the day the album
-came out. Include announcements, every single, videos, previews at shows, tour news,
+came out. Include announcements, every single, videos, teasers, previews at shows, tour news,
 interviews and social posts that got covered. Leave out anything after release day,
 reviews, chart positions and earlier unrelated work.
 
@@ -57,6 +57,9 @@ How to work:
 - The quote must name what the entry is about: the song, city, show, outlet or album. Put that
   name in about. "The video came out a day later" proves little, so start the quote
   earlier, where the song is named.
+- A clip or post whose point is that something is coming is a teaser, not a video or a single.
+- label is what shows on the map, so nobody should have to click to tell two entries apart. Say which
+  version it is: "Hidden teaser", "Hidden official video", "Hidden remix with Test Artist".
 - One event per entry. A single and a show on the same day are two entries.
 - date is when it happened, not when the article ran. Use YYYY-MM if the day is unknown.
 - Check it's the right artist and the right album.
@@ -71,7 +74,9 @@ You can also list a YouTube channel's uploads, which gives the exact day each vi
 - As soon as you know the release date, and before opening articles, find the artist's official channel.
   List its uploads from about 6 months before release through release day.
 - Use only the artist's or label's own channel, never a fan's, and check it's the right artist.
-- Include official videos, visualizers, lyric videos, trailers and teasers for this album. For the date,
+- Include official videos, visualizers, lyric videos, trailers and teasers for this album. Each address is
+  followed by how long the video runs. One under a minute, or titled like "Hidden - May 10", is a teaser
+  even if the title doesn't say so. For the date,
   use the day it went up. Leave out unrelated uploads.
 - To quote a video, copy its full title, even if it's short."""
 
@@ -87,10 +92,11 @@ SUBMIT = {
             "album_name": {"type": "string", "description": "The album, spelled and capitalized officially"},
             "events": {"type": "array", "items": {
                 "type": "object",
-                "required": ["date", "kind", "what", "about", "source_url", "quote"],
+                "required": ["date", "kind", "label", "what", "about", "source_url", "quote"],
                 "properties": {
                     "date": {"type": "string", "description": "YYYY-MM-DD, or YYYY-MM"},
                     "kind": {"type": "string", "enum": list(KINDS)},
+                    "label": {"type": "string", "description": "2 to 5 words for the map, different from every other entry's. Not a full sentence, no date"},
                     "what": {"type": "string", "description": "One short plain sentence. Name the song, city or show."},
                     "about": {"type": "string", "description": "The name this is about, as the quote writes it: a song, city, show, outlet or album"},
                     "source_url": {"type": "string", "description": "A page you opened"},
@@ -192,7 +198,7 @@ def submit_timeline(pages, album_date, events, notes, artist_name="", album_name
             wrong.append(f"{where}: that video went up on {up}. Fix the date, or cite a page that gives yours")
         else:
             kept.append({**{k: e[k] for k in ("date", "kind", "what", "about", "source_url", "quote")},
-                         "date_on_page": shows_date(e["date"], text, e["source_url"])})
+                         "label": " ".join(str(e.get("label") or "").split()), "date_on_page": shows_date(e["date"], text, e["source_url"])})
     if wrong and not (last_try and kept):
         raise ValueError("Fix these and submit the whole timeline again:\n" + "\n".join(wrong))
     kept.sort(key=lambda e: e["date"])

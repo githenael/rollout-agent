@@ -36,7 +36,8 @@ class PretendYouTube(BaseHTTPRequestHandler):
             if i + 1 < len(VIDEOS):
                 body["nextPageToken"] = str(i + 1)
         else:
-            body = {"items": [{"id": v, "snippet": {"title": title, "channelTitle": "Tinashe", "publishedAt": day + "T04:00:00Z", "description": ""}}
+            body = {"items": [{"id": v, "snippet": {"title": title, "channelTitle": "Tinashe", "publishedAt": day + "T04:00:00Z", "description": ""},
+                               "contentDetails": {"duration": "PT14S" if v.endswith("1") else "PT3M5S"}}
                               for v, title, day in VIDEOS if v in q["id"] and v not in PretendYouTube.gone]}
         data = json.dumps(body if PretendYouTube.status == 200 else {"error": {"message": f"bad key {KEY}"}}).encode()
         self.send_response(PretendYouTube.status)
@@ -66,6 +67,9 @@ def main():
     nasty, sleep = yt.link("aaaaaaaaaa1"), yt.link("aaaaaaaaaa2")
     assert list(pages) == [nasty, sleep] and "Old song" not in told and "Published 2024-04-12" in told
     assert line == "Checked 2 YouTube videos by Tinashe"
+    # How long each runs helps tell a teaser from the real video.
+    assert f"{nasty} (0:14 long)\n" in told and f"{sleep} (3:05 long)\n" in told
+    assert [yt.length(x) for x in ("PT1H2M3S", "PT45S", "P0D", None)] == ["62:03", "0:45", "", ""]
     assert "No uploads" in yt.use(y, "list_youtube_videos", {"channel_id": "UCreal", "start": "2022-01-01", "end": "2022-02-01"}, {})[0]
     fails(yt.use, y, "list_youtube_videos", {"channel_id": "UCreal", "start": "last week", "end": "2022-02-01"}, {})
 

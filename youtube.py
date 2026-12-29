@@ -38,6 +38,12 @@ def link(video):
     return f"https://www.youtube.com/watch?v={video}"
 
 
+def length(iso):
+    """PT1M5S as 1:05."""
+    h, m, s = (int(x or 0) for x in re.fullmatch(r"P(?:\d+D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso or "P").groups())
+    return f"{h * 60 + m}:{s:02}" if h or m or s else ""
+
+
 def page(title, day, channel, about):
     """A video as a page of text, title first, so quotes from it are checked like any other."""
     return f"{title}\nPublished {day} on {channel}\n{' '.join(about.split())[:240]}"
@@ -97,6 +103,14 @@ class YouTube:
                 return found, False
         return found, True
 
+    def lengths(self, videos):
+        """{address: how long it runs}, for videos already found."""
+        found, videos = {}, list(videos)
+        for i in range(0, len(videos), 50):
+            for item in self.get("videos", part="contentDetails", maxResults=50, id=",".join(videos[i:i + 50])).get("items", []):
+                found[link(item["id"])] = length(item["contentDetails"].get("duration"))
+        return found
+
     def look(self, videos):
         """The current page for each video id that still exists."""
         found, videos = {}, list(videos)
@@ -120,7 +134,11 @@ def use(youtube, name, given, pages):
     pages.update(shown)
     more = f"\n\n{len(found) - len(shown)} later ones aren't shown. Ask for a shorter stretch to see them." if len(found) > len(shown) else ""
     channel = re.search(r"\nPublished \S+ on ([^\n]*)", next(iter(shown.values())))[1]
-    return "\n\n".join(f"{url}\n{text}" for url, text in shown.items()) + more, \
+    try:
+        runs = youtube.lengths(LINK.fullmatch(url)[1] for url in shown)
+    except YouTubeError:
+        runs = {}  # it helps tell a teaser from a video, but the dates matter more
+    return "\n\n".join(f"{url}{f' ({runs[url]} long)' if runs.get(url) else ''}\n{text}" for url, text in shown.items()) + more, \
         f"Checked {len(shown)} YouTube video{'s' if len(shown) != 1 else ''} by {channel}"
 
 

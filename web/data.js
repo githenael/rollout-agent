@@ -173,7 +173,8 @@ window.ROLLOUTS = [
       "quote": "Tinashe shared today, July 16, that her new album will be coming out September 25, 2026.",
       "dated": true
      }
-    ]
+    ],
+    "reveal": true
    },
    {
     "name": "Crash Out",
@@ -500,7 +501,8 @@ window.ROLLOUTS = [
       "quote": "a banner unfurls and drapes over the side of the building behind him. It reads, “USB002 …",
       "dated": true
      }
-    ]
+    ],
+    "reveal": true
    },
    {
     "name": "you're a star",
@@ -1103,7 +1105,8 @@ window.ROLLOUTS = [
       "quote": "by announcing that he has a brand new album ready to go titled",
       "dated": true
      }
-    ]
+    ],
+    "reveal": true
    },
    {
     "name": "Who it's for",
