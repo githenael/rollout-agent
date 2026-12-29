@@ -97,6 +97,12 @@ python -m http.server -d web 8000        # then open http://localhost:8000
 The page is plain HTML, CSS and JavaScript, so any static host can serve the `web` folder. On
 its own it only shows the saved maps.
 
+### Compare rollouts
+
+The Compare tab lines up several albums by days before release, with a table of who announced, released
+and played shows when. Add your own rollout by typing its dates. It's saved only in your browser
+and never sent to the server.
+
 ### Map a new album from the browser
 
 `server.py` adds the "Find a rollout" page, which becomes the front page. The three scored albums

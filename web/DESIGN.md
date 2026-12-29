@@ -27,6 +27,12 @@ A transit map for album rollouts, in the same family as
   show there too, so the score and the picture always agree.
 - With no server to run searches, Examples becomes the front page.
 
+## Compare
+- Every line ends at the same release day, and distance is days before it. Your own plan is the red line.
+- **A dot never moves sideways.** Crowded dots stack upward instead, because pushing them apart made a
+  one-week rollout look like a month.
+- Dots are small on a phone, so Earlier and Later step through them.
+
 ## Mapping a new album
 - The form's two boxes are the two ends of a line, like Drake Number's From and To.
 - While the agent works, each search and article is a stop on a plain ink line. The four line

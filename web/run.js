@@ -137,6 +137,8 @@
     } catch { window.CAN_RUN = false; }
     await document.fonts.load('800 16px Overpass').catch(() => {});
     // Redraw unless the page already shows something that didn't depend on the server.
-    if ($('album').hidden && $('examples').hidden) go(); else show($('album').hidden ? 'examples' : 'album');
+    const page = ['album', 'examples', 'compare'].find(id => !$(id).hidden);
+    if (page === 'compare') window.showCompare();   // there may be more albums to pick from now
+    else if (page) show(page); else go();
   })();
 })();

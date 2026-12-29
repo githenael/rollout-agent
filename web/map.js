@@ -57,10 +57,10 @@ function open(id) {
 
 // The scored albums live under Examples. Anything mapped since then lives on the front page.
 function show(page) {
-  for (const id of ['run', 'examples', 'album']) $(id).hidden = id !== page;
+  for (const id of ['run', 'examples', 'compare', 'album']) $(id).hidden = id !== page;
   const on = page === 'album' ? (album.checked === false ? 'run' : 'examples') : page;
   const tab = (id, hash, name) => `<a href="#${hash}"${on === id ? ' aria-current="page"' : ''}>${name}</a>`;
-  $('tabs').innerHTML = (window.CAN_RUN === false ? '' : tab('run', '', 'Find a rollout')) + tab('examples', 'examples', 'Examples');
+  $('tabs').innerHTML = (window.CAN_RUN === false ? '' : tab('run', '', 'Find a rollout')) + tab('examples', 'examples', 'Examples') + tab('compare', 'compare', 'Compare');
 }
 
 // A map small enough for a card: the same lines and dates, with no names.
@@ -364,6 +364,7 @@ let wide = innerWidth;
 addEventListener('resize', () => {
   if (innerWidth === wide) return;       // phones resize when the address bar hides
   wide = innerWidth;
+  if (!$('compare').hidden) window.redrawCompare();
   if ($('album').hidden) return;
   if (!NARROW.matches && chosen < 0) chosen = 0;
   draw();
@@ -371,6 +372,7 @@ addEventListener('resize', () => {
 const go = () => {
   const id = decodeURIComponent(location.hash.slice(1));
   if (id === 'examples') showExamples();
+  else if (id === 'compare') window.showCompare?.();
   else if (window.ROLLOUTS.some(a => a.id === id)) open(id);
   else if (window.CAN_RUN) window.showRun();
   else if (window.CAN_RUN === false) showExamples();   // no server, so there's nothing to run
