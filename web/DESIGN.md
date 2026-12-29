@@ -10,6 +10,11 @@ A transit map for album rollouts, in the same family as
 - **Every line ends at release day,** one big interchange.
 - **The map is a real time axis.** Stops too close to tell apart share an interchange and sit a
   few pixels off, so the exact date is always written out when you pick one.
+- **Every name says what the stop is:** a teaser, the official video, a remix and with whom. Nobody should
+  have to click to tell two stops apart.
+- **Teasers are small dots leading up to the real thing.** A run of them for one song shares one name.
+- **Crowded lines use both sides.** Names go above the line, then below, so stops stay close to their
+  real dates instead of being pushed along.
 - **Quotes are highlighted like marked-up clippings,** since they're the proof.
 
 ## Rules
